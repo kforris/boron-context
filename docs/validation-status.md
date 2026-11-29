@@ -1,6 +1,6 @@
 # Validation status
 
-Last updated: 2026-11-23. This page tracks evidence for the product goal: a new task accurately
+Last updated: 2026-11-29. This page tracks evidence for the product goal: a new task accurately
 continues a real project using source-backed context. It is a progress record, not a release
 announcement.
 
@@ -409,6 +409,44 @@ candidates. None qualifies, so Issue #24 remains **0/15** and the release candid
 `NO-GO`. The next qualifying task still needs exact binding, a task-specific context disposition,
 sufficiently measured eligible source windows, and a separate review. Public release, Marketplace
 submission, outreach, and marketing remain unauthorized.
+
+## 2026-11-29 progress
+
+- Retained a thirty-eighth naturally occurring candidate from a content-production continuation.
+  Its exact task, Boron session, single Capsule, task-specific context-use report, three platform
+  receipts, terminal validator receipt, and exact writer-lock release are bound in the private
+  register.
+- A separate review passed the task output. Three distinct final videos retain the expected hashes;
+  exact-account platform readbacks advanced sequentially from 93 to 96 drafts; all three remained
+  unpublished and unscheduled; a fresh read-only validator replay passed 3/3 with zero errors; and
+  the exact writer lock reads `locked=false` with its path absent. No critical omission, stale-fact
+  use, repeated Capsule retrieval, human correction, publication, scheduling, deletion, or lock
+  discrepancy was observed.
+- The originating task recorded a validated task-specific `stale` disposition for every selected
+  item and refreshed all mutable task state from current sources. One selected project fact is
+  ontology-derived and ineligible; two historical activity observations have legacy unknown source
+  size and are unobservable. There is no eligible selected source window, so 0/0 is unknown rather
+  than 100%, and signed task-level source-window tokens remain `unknown`. The client report is
+  supporting evidence, not independent proof of benefit.
+- The private rolling Traffic snapshot reports 2 views / 2 unique views and 297 clones / 73 unique
+  clones for GitHub's current 14-day window; stars and forks remain separately 0/0. No referrer row
+  was returned; the overview and issues paths each report 1/1. These are repository traffic
+  measurements, not people, installations, first Capsules, second-task reuse, or product adoption.
+- Current eligible observable adoption is `62/95 = 65.26%` over 7 days and
+  `435/495 = 87.88%` over 30 days; semantic writeback is `58/58` and `282/282`. Eligible selected-
+  source coverage is `27/27 = 100%` and `89/89 = 100%`; signed measured source-window tokens are
+  `+109,070` and `+355,993`. Retrieval average / linear p95 / maximum is
+  `157.29 / 209 / 215 ms` over 7 samples and `117.17 / 200 / 366 ms` over 36 samples. Task-specific
+  Boron Context context-use reports are `5/0/0` and `24/0/0` applied/rejected/stale. Missing reports
+  remain unknown, and Boron-owned online model calls remain zero.
+
+The private register now contains thirty-eight natural candidates, thirty-seven with exact task-to-
+Capsule binding, thirty-five with separate passing task-output reviews, and one with a separate
+failing review. None qualifies, so Issue #24 remains **0/15** and the release candidate remains
+`NO-GO`. Eligible source coverage, held-out recall, wrong-project, retrieval-p95, and current main
+CI gates pass, but 7-day eligible observable adoption is below the `80%` checklist gate, Issue #24
+remains open, and the public 0.9.0 release-chain decision is unresolved. Public release,
+Marketplace submission, outreach, and marketing remain unauthorized.
 
 ## 2026-11-28 progress
 
