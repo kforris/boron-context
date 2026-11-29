@@ -432,12 +432,12 @@ submission, outreach, and marketing remain unauthorized.
   clones for GitHub's current 14-day window; stars and forks remain separately 0/0. No referrer row
   was returned; the overview and issues paths each report 1/1. These are repository traffic
   measurements, not people, installations, first Capsules, second-task reuse, or product adoption.
-- Current eligible observable adoption is `62/95 = 65.26%` over 7 days and
-  `435/495 = 87.88%` over 30 days; semantic writeback is `58/58` and `282/282`. Eligible selected-
-  source coverage is `27/27 = 100%` and `89/89 = 100%`; signed measured source-window tokens are
-  `+109,070` and `+355,993`. Retrieval average / linear p95 / maximum is
-  `157.29 / 209 / 215 ms` over 7 samples and `117.17 / 200 / 366 ms` over 36 samples. Task-specific
-  Boron Context context-use reports are `5/0/0` and `24/0/0` applied/rejected/stale. Missing reports
+- Final post-session readback reports eligible observable adoption of `60/93 = 64.52%` over 7 days
+  and `435/495 = 87.88%` over 30 days; semantic writeback is `60/60` and `284/284`. Eligible
+  selected-source coverage is `25/25 = 100%` and `89/89 = 100%`; signed measured source-window
+  tokens are `+100,293` and `+355,993`. Retrieval average / linear p95 / maximum is
+  `162.00 / 210 / 215 ms` over 6 samples and `117.17 / 200 / 366 ms` over 36 samples. Task-specific
+  Boron Context context-use reports are `6/0/0` and `25/0/0` applied/rejected/stale. Missing reports
   remain unknown, and Boron-owned online model calls remain zero.
 
 The private register now contains thirty-eight natural candidates, thirty-seven with exact task-to-
