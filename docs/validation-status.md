@@ -433,11 +433,11 @@ submission, outreach, and marketing remain unauthorized.
   was returned; the overview and issues paths each report 1/1. These are repository traffic
   measurements, not people, installations, first Capsules, second-task reuse, or product adoption.
 - Current eligible observable adoption is `53/93 = 56.99%` over 7 days and
-  `426/493 = 86.41%` over 30 days; semantic writeback is `61/61` and `280/280`. Eligible selected-
+  `426/493 = 86.41%` over 30 days; semantic writeback is `59/59` and `280/280`. Eligible selected-
   source coverage is `28/28 = 100%` and `92/92 = 100%`; signed measured source-window tokens are
   `+97,964` and `+354,001`. Retrieval average / linear p95 / maximum is
   `166.33 / 213 / 215 ms` over 6 samples and `120.14 / 209 / 366 ms` over 36 samples. Task-specific
-  Boron Context context-use reports are `6/0/0` and `24/0/0` applied/rejected/stale. Missing reports
+  Boron Context context-use reports are `5/0/0` and `24/0/0` applied/rejected/stale. Missing reports
   remain unknown, and Boron-owned online model calls remain zero.
 
 The private register now contains thirty-nine natural candidates, thirty-eight with exact task-to-
