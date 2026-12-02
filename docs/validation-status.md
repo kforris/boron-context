@@ -442,7 +442,7 @@ submission, outreach, and marketing remain unauthorized.
   coverage is `27/27 = 100%` and `98/98 = 100%`; signed measured source-window tokens are
   `+111,362` and `+384,554`. Retrieval average / linear p95 / maximum is
   `218.00 / 261.40 / 273 ms` over 5 samples and `125.50 / 229.50 / 366 ms` over 36 samples.
-  Task-specific Boron Context context-use reports are `4/0/0` and `24/0/0`
+  Task-specific Boron Context context-use reports are `5/0/0` and `25/0/0`
   applied/rejected/stale. Missing reports remain unknown, and Boron-owned online model calls remain
   zero.
 
