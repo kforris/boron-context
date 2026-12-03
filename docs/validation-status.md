@@ -410,6 +410,46 @@ candidates. None qualifies, so Issue #24 remains **0/15** and the release candid
 sufficiently measured eligible source windows, and a separate review. Public release, Marketplace
 submission, outreach, and marketing remain unauthorized.
 
+## 2026-12-03 progress
+
+- Retained a forty-first naturally occurring candidate from a software-contribution audit. Its
+  exact task, Boron session, single Capsule, task-specific context-use report, material `RISK_STOP`
+  receipt, and exact lease release are bound in the private register.
+- A separate review passed the task output. Toronto Wednesday and the 0/4 ledger permitted
+  publication, but five bounded candidates correctly stopped on dependency scope, already-
+  implemented behavior, contributor ownership, exact open work, explicit OWNER direction, or an
+  unsettled interface contract. Current readback preserves every material blocker, upstream `dev`
+  remains at the task-time head, and existing PR #1430 remains conflicting on the same head without
+  newer human feedback. No candidate, reservation, clone, implementation, public comment, commit,
+  or PR was created. A current replay passed 28/28 coordinator tests, validation remained healthy
+  with nine modules, and the exact lease read back `locked=false`.
+- The originating task recorded a validated task-specific `applied` context-use disposition. Eight
+  selected file-backed observations were eligible but unmeasured because their registered project
+  root was unavailable, one ontology-derived observation was ineligible, and three legacy activity
+  observations were unobservable. Task-level eligible source coverage is therefore 0/8 and signed
+  source-window tokens remain `unknown`; the client report is supporting evidence, not independent
+  proof of benefit.
+- The private rolling Traffic snapshot reports 4 views / 4 unique views and 334 clones / 98 unique
+  clones for GitHub's current 14-day window; stars and forks remain separately 0/0. No referrer row
+  was returned; overview, issues, PR #75, and PR #76 each report 1/1. These are repository traffic
+  measurements, not people, installations, first Capsules, second-task reuse, or product adoption.
+- The 2026-12-03 live telemetry snapshot reports eligible observable adoption of
+  `39/88 = 44.32%` over 7 days and `403/485 = 83.09%` over 30 days. Semantic writeback is
+  `66/66 = 100%` and `274/274 = 100%`. Eligible selected-source coverage is `32/32 = 100%` and
+  `101/101 = 100%`; signed measured source-window tokens are `+154,545` and `+419,297`. Retrieval
+  average / linear p95 / maximum is `214.83 / 258.50 / 273 ms` over 6 samples and
+  `128.28 / 229.50 / 366 ms` over 36 samples. Task-specific Boron Context context-use reports are
+  `5/0/0` and `24/0/0` applied/rejected/stale. Missing reports remain unknown, and Boron-owned
+  online model calls remain zero.
+
+The private register now contains forty-one natural candidates, forty with exact task-to-Capsule
+binding, thirty-eight with separate passing task-output reviews, and one with a separate failing
+review. None qualifies, so Issue #24 remains **0/15** and the release candidate remains `NO-GO`.
+Eligible source coverage, 30-day adoption, held-out recall, wrong-project, 30-day retrieval p95,
+and current main CI gates pass. Seven-day adoption is below 80%, 7-day retrieval p95 exceeds
+250 ms, Issue #24 remains open, and the public 0.9.0 release-chain decision is unresolved. Public
+release, Marketplace submission, outreach, and marketing remain unauthorized.
+
 ## 2026-12-02 progress
 
 - Retained a fortieth naturally occurring candidate from a software-contribution audit. Its exact
