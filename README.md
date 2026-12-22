@@ -4,7 +4,7 @@
 
 # Boron Context
 
-**Persistent project context for coding agents.**
+**Keep your project memory when you change AI tools.**
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -15,14 +15,23 @@
 
 </div>
 
-**Your coding agents should understand a project better every time they work on it.**
+**Our vision is for coding agents to understand a project better every time they work on it.**
 
-Boron Context is an open-source, local context layer for Codex and other coding agents. It gives
-each task a small, sourced **Context Capsule**, then preserves only verified decisions, outcomes,
-and relationship changes for the next agent.
+Boron Context is an open-source project memory service that runs on your machine. It keeps
+decisions, constraints and verified results in a database you control. At the start of a task,
+it gives the agent a small **Context Capsule** with sources the agent can check.
 
-> No transcript warehouse. No default LLM. No private Codex-state patching. Uncertain facts stay
-> reviewable, and ambiguous project identities fail closed.
+For privacy, Boron skips raw conversation transcripts and keeps private Codex state intact.
+It leaves uncertain claims open for review and stops when the project identity is ambiguous.
+
+Suppose your team chose JSON for its first export. A week later you start a fresh session and ask
+for a CSV comparison. The new agent needs the original decision, the rule about generated files
+and the next step. All three fit in a short [project note](examples/first-use-project/PROJECT-CONTEXT.md).
+
+**Try it today** with the included Codex plugin. Other clients can use the
+[local HTTP and MCP interfaces](docs/reference.md). This pre-alpha branch also includes
+[portable memory and an OpenCode installer](docs/memory-cli.md). Run `npm run demo:memory`
+to try a handoff in two temporary directories.
 
 [Get started](#quick-start) · [How it works](#how-it-works) ·
 [Codex integration](#automatic-with-codex) · [Spatial Inspector](#spatial-inspector) ·
@@ -31,17 +40,17 @@ and relationship changes for the next agent.
 
 ## Why Boron
 
-Coding agents are capable inside one task, but project understanding is usually trapped in chat
-history. The next task spends time rediscovering the repository, decisions, constraints, and current
-state.
-
-Boron turns that repeated explanation into durable project infrastructure:
+Conversation compaction helps an agent keep working in a long session. A fresh session may have
+no access to that summary. Boron gives the next task a way to recover relevant project evidence
+without replaying the chat.
 
 | At task start                                                          | During work                                           | For the next task                                           |
 | ---------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------- |
 | Resolve the exact project and retrieve only relevant, sourced context. | Keep uncertain facts separate from confirmed meaning. | Reuse verified outcomes without replaying the conversation. |
 
-The agent is not retrained. The **project context** becomes more structured, sourced, and reusable.
+You can inspect sources, request corrections and [back up the database](docs/operating-manual.md).
+Boron can retrieve evidence without calling a model. If you connect a cloud agent, the context
+that agent receives may leave your machine. Review its data policy before sharing project material.
 
 ## Quick start
 
@@ -177,7 +186,11 @@ identity changes.
 ## Project status
 
 Boron Context is **pre-alpha** and currently optimized for local development on Apple Silicon macOS.
-The v0.7 foundation includes:
+The [latest GitHub release](https://github.com/kforris/boron-context/releases/latest) and the
+[development version](package.json) can differ. See [validation status](docs/validation-status.md)
+for the evidence behind the current release decision.
+
+The source tree includes the following capabilities.
 
 - trusted Codex lifecycle hooks and resumable, leased sessions;
 - privacy-safe, idempotent task-to-project synchronization;

@@ -1,0 +1,4 @@
+# The Codex cache key covers the byte length and contents of each payload file.
+plugins/boron-context/** text=auto eol=lf
+scripts/verify-plugin-cache-key.mjs text eol=lf
+examples/memory-encoder.py text eol=lf

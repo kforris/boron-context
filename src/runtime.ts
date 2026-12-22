@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { MemoryAdapter } from './memory/adapter.js'
 import { resolve } from 'node:path'
 import { HttpContextAdapter } from './adapters/http-adapter.js'
 import { CodebaseMemoryAdapter } from './adapters/codebase-memory-adapter.js'
@@ -35,6 +36,7 @@ export async function startRuntime(env: NodeJS.ProcessEnv = process.env): Promis
   const inspector = new PostgresInspectorRepository(pool, config.openWikiRoot)
   const adapters = [
     ontology,
+    ...(env.BORON_MEMORY_HOME ? [new MemoryAdapter(env.BORON_MEMORY_HOME)] : []),
     new CodebaseMemoryAdapter(config.codebaseMemoryGraphUrl),
     new PostgresLayerEvidenceAdapter(ontology, 'codebase'),
     new ProjectMarkdownAdapter((projectId) => ontology.registeredProjectRoots(projectId)),
