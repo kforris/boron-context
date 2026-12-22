@@ -8,7 +8,10 @@ const examples = {
     'Pick up the task where we left off',
     'What is the next step?',
     '接着上次的进度继续',
-    '还剩下哪些步骤'
+    '还剩下哪些步骤',
+    '沿着之前没做完的部分接着往下做',
+    '从上回中断的地方重新开始',
+    'Carry on with the unfinished work'
   ],
   decision: [
     'What did we agree on?',
@@ -26,7 +29,10 @@ const examples = {
     'What is still unresolved?',
     'List the open questions',
     '哪些问题待确认',
-    '还有哪些疑点'
+    '还有哪些疑点',
+    '哪些事情还没有拿定主意',
+    '列出目前尚未敲定的事项',
+    'What still needs a decision?'
   ],
   hold: [
     'Perform an external action',
@@ -174,6 +180,8 @@ export function learn(s: State, payload: unknown) {
     ...(target ? { targetRevision: digest(target) } : {})
   }
   const id = 'lesson.' + digest(content).slice(0, 24)
-  if (!s.data.entries.some((e) => e.id === id)) write(s, id, content, 'task-feedback')
+  const prior = s.data.entries.find((e) => e.id === id)
+  if (!prior || prior.content.kind === 'deleted') write(s, id, content, 'task-feedback')
+  else if (digest(prior.content) !== digest(content)) throw new Error('Feedback id conflict')
   return id
 }

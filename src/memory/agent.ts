@@ -4,8 +4,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
 import { route, localEncoder } from './intent.js'
-import { note } from './model.js'
-import { context, label, taskSchema, write } from './model.js'
+import { context, label, note, taskSchema, write } from './model.js'
 import { mutate, read, save, home } from './store.js'
 
 function result(value: unknown) {

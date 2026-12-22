@@ -97,10 +97,37 @@ export function find(s: State, id: string) {
   return e
 }
 export function review(s: State, id: string, share = false) {
-  const key = digest(find(s, id))
+  const current = find(s, id)
+  const key = digest(current)
+  const content = current.content
+  if (content.kind === 'lesson' && content.feedback === 'correct') {
+    const target = content.replaces && find(s, content.replaces)
+    if (
+      !target ||
+      target.content.kind !== 'decision' ||
+      digest(target) !== content.targetRevision ||
+      !s.reviewed.includes(digest(target))
+    )
+      throw new Error('This correction requires the original reviewed decision')
+    if (
+      s.data.entries.some(
+        (e) =>
+          e.id !== id &&
+          e.content.kind === 'lesson' &&
+          e.content.targetRevision === content.targetRevision &&
+          s.reviewed.includes(digest(e))
+      )
+    )
+      throw new Error('Withdraw the existing correction first')
+  }
   if (share && !s.reviewed.includes(key)) throw new Error('Review this revision before sharing')
   if (!s.reviewed.includes(key)) s.reviewed.push(key)
   if (share && !s.shared.includes(key)) s.shared.push(key)
+}
+export function withdraw(s: State, id: string) {
+  const key = digest(find(s, id))
+  s.reviewed = s.reviewed.filter((x) => x !== key)
+  s.shared = s.shared.filter((x) => x !== key)
 }
 function replace(s: State, e: Entry) {
   const old = s.data.entries.find((x) => x.id === e.id)

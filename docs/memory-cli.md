@@ -128,7 +128,9 @@ Run `boron-context memory feedback --project demo --file feedback.json --revisio
 A reviewed task is required. Corrections also require a reviewed decision. Boron derives a
 stable lesson ID, deduplicates submissions and stages the lesson. Use review after checking it.
 The corrected decision disappears from resume and intent results while that lesson applies.
-Delete the lesson to withdraw it. Editing the original invalidates the old correction.
+Use `boron-context memory withdraw --project demo --id LESSON --revision INSPECT`
+to clear review and sharing, or delete the lesson. Withdraw an active correction before
+approving a different one. Editing the original invalidates the old correction.
 No background collection, model training or automatic approval occurs.
 
 ## Optional NAS or cloud exchange

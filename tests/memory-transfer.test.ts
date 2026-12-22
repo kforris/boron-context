@@ -8,6 +8,7 @@ import {
   empty,
   inspect,
   review,
+  withdraw,
   write,
   find,
   outbound
@@ -32,6 +33,8 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'boron-exchange-'))
   remote = join(root, 'nas')
   vi.stubEnv('BORON_MEMORY_HOME', join(root, 'a'))
+  vi.stubEnv('BORON_SYNC_TOKEN', '')
+  vi.stubEnv('BORON_MEMORY_ENCODER', '')
 })
 afterEach(async () => {
   vi.unstubAllGlobals()
@@ -56,6 +59,13 @@ it('learns an explicit correction, requires review and restores the previous cho
   review(s, id)
   expect(await select()).toEqual([id])
   expect(context(s, id).entries[0].content.text).toBe('Prefer JSON')
+  const conflict = learn(s, { ...payload, text: 'Prefer XML' })
+  expect(() => review(s, conflict)).toThrow(/Withdraw/)
+  review(s, id, true)
+  withdraw(s, id)
+  expect(await select()).toEqual(['choice'])
+  expect(outbound(s).entries).toHaveLength(0)
+  review(s, id)
   write(s, id, { kind: 'deleted' }, 'owner', true)
   expect(await select()).toEqual(['choice'])
   const another = learn(s, { ...payload, text: 'Prefer CSV' })
@@ -66,7 +76,11 @@ it('learns an explicit correction, requires review and restores the previous cho
 it('uses embeddings for paraphrases but vetoes low margins, contradictions, writes and denied reads', async () => {
   const s = empty(project)
   write(s, 'task', task, 'owner', true)
-  const encoder = vi.fn(async (items: string[]) => items.map((_, i) => (i < 5 ? [1, 0] : [0, 1])))
+  const encoder = vi.fn(async (items: string[]) =>
+    items.map((item, i) =>
+      i === 0 || item === 'Pick up the task where we left off' ? [1, 0] : [0, 1]
+    )
+  )
   const input = 'Can we pick up the thread from yesterday?'
   const paraphrase = 'Where were we yesterday?'
   expect((await route(s, paraphrase)).ids).toEqual([])
@@ -182,4 +196,35 @@ it('does not upload under invalid transport, stale ETag, stale preview or ambigu
   )
   expect(fetch.mock.calls.filter(([, i]) => i.method === 'PUT')).toHaveLength(2)
   expect(inspect(await read(project)).entries[0].shared).toBe(true)
+})
+it('binds the bearer token to its origin and verifies a simulated cloud creation', async () => {
+  vi.stubEnv('BORON_SYNC_TOKEN', 'fixture')
+  vi.stubEnv('BORON_SYNC_ORIGIN', 'https://example.test')
+  await mutate(project, (s) => {
+    write(s, 'one', decision, 'owner', true)
+    write(s, 'private', task, 'owner', true)
+    review(s, 'one', true)
+  })
+  let object: string | undefined
+  const fetch = vi.fn(async (url: URL, init: RequestInit) => {
+    expect(url.origin).toBe('https://example.test')
+    const headers = new Headers(init.headers)
+    expect(headers.get('authorization')).toBe('Bearer fixture')
+    if (init.method === 'PUT') {
+      expect(headers.get('if-none-match')).toBe('*')
+      object = String(init.body)
+      return new Response(null, { status: 201 })
+    }
+    return object
+      ? new Response(object, { headers: { etag: '"uploaded"' } })
+      : new Response(null, { status: 404 })
+  })
+  vi.stubGlobal('fetch', fetch)
+  await expect(cloud(project, 'https://unrelated.test').get()).rejects.toThrow(/ORIGIN/)
+  expect(fetch).not.toHaveBeenCalled()
+  const opts = { mode: 'push', remote: 'https://example.test/memory/' }
+  const { revision } = await sync(project, opts)
+  expect(await sync(project, { ...opts, revision, apply: true })).toMatchObject({ changed: true })
+  expect(JSON.parse(object!).entries.map((e) => e.id)).toEqual(['one'])
+  expect(object).not.toContain('fixture')
 })

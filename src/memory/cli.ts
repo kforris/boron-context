@@ -17,6 +17,7 @@ import {
   parse,
   plan,
   review,
+  withdraw,
   write
 } from './model.js'
 import { load, mutate, read, save } from './store.js'
@@ -42,7 +43,7 @@ export async function memory(args: string[]) {
   })
   const [op] = positionals
   if (!op || op === 'help')
-    return 'memory <inspect|add|edit|capture|delete|review|share|resume|preview|export|import|opencode|mcp|intent|feedback|pull|push> --project KEY (see docs/memory-cli.md)'
+    return 'memory <inspect|add|edit|capture|delete|review|withdraw|share|resume|preview|export|import|opencode|mcp|intent|feedback|pull|push> --project KEY (see docs/memory-cli.md)'
   if (positionals.length !== 1) throw new Error('Choose one operation')
   const project = parse(label, v.project)
   const id = () => parse(label, v.id)
@@ -117,6 +118,8 @@ export async function memory(args: string[]) {
       if (op === 'delete') {
         find(s, id())
         write(s, id(), { kind: 'deleted' }, 'owner', true)
+      } else if (op === 'withdraw') {
+        for (const key of ids ?? [id()]) withdraw(s, key)
       } else if (op === 'review' || op === 'share') {
         for (const key of ids ?? [id()]) review(s, key, op === 'share')
       } else throw new Error('Unknown memory command')
