@@ -3,6 +3,8 @@ import { relative, isAbsolute, join, sep, resolve } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
+import { route, localEncoder } from './intent.js'
+import { note } from './model.js'
 import { context, label, taskSchema, write } from './model.js'
 import { mutate, read, save, home } from './store.js'
 
@@ -45,6 +47,25 @@ export function memoryServer(project: string, root = home()) {
           return result({ id, reviewRequired: true, executionAuthorized: false })
         },
         root
+      )
+  )
+  server.registerTool(
+    'memory_intent',
+    {
+      description:
+        'Suggest relevant reviewed IDs within this project. Holds on uncertainty. No permission to take action.',
+      inputSchema: { query: note },
+      annotations: { readOnlyHint: true, openWorldHint: false }
+    },
+    async ({ query }) =>
+      result(
+        await route(
+          await read(project, root),
+          query,
+          process.env.BORON_MEMORY_ENCODER
+            ? localEncoder(process.env.BORON_MEMORY_ENCODER)
+            : undefined
+        )
       )
   )
   return server

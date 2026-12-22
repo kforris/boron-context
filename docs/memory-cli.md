@@ -77,7 +77,10 @@ The first command prints the [OpenCode MCP configuration](https://opencode.ai/do
 Use --legacy for clients with a flat mcp map. Apply creates a new project opencode.json
 and refuses to overwrite an existing config. Merge the preview manually where necessary.
 Keep generated config local because it refers to this machine's paths. Remove the boron_memory
-server to uninstall. For another client, use the same command array as a stdio server.
+server to uninstall. On initial startup the managed OpenCode service may show
+"No MCP servers configured" or "pending". Wait a few seconds and run `opencode mcp list`
+again in the same directory and service. A one-shot --standalone invocation may exit
+before discovery completes. For another client, use the same command array as a stdio server.
 Start the client in the specified trusted root or its descendants. The CLI binds one project
 per process. Never run untrusted project configs. The original Codex plugin is unchanged.
 
@@ -93,3 +96,75 @@ evidence excerpt and timestamp using BORON_DATABASE_URL. It excludes raw metadat
 and thread data. Review the candidate locally. Start the standard daemon with an explicit
 BORON_MEMORY_HOME to include reviewed entries in resolved project capsules, alongside
 normal ontology results. No schema migration or automatic full-database import occurs.
+
+## Intent and correction
+
+`boron-context memory intent --project demo --query "What did we choose?"` and
+MCP memory_intent suggest up to three reviewed IDs from the latest 64 eligible records.
+Default English/Chinese phrase matching works offline. The optional local encoder adds
+cosine classification against bilingual examples and ranks matching records. Low scores
+(below 0.55), small margins (under 0.05), contradictory signals and model errors hold.
+These are initial heuristics. The router cannot grant authorization or run tools.
+
+Point BORON_MEMORY_ENCODER at an absolute trusted executable. It receives a JSON array
+of strings over standard input and returns a JSON array of numeric vectors in order.
+It sees the query and reviewed project summaries. Use only an offline executable you
+control. A Python example in examples/memory-encoder.py uses a local sentence-transformers
+installation and BORON_LOCAL_MODEL pointing at a local snapshot. Make it executable on
+Unix. No model downloads are performed by Boron. The unit tests inject synthetic vectors
+to exercise ranking, veto and failure paths. Validate thresholds with your own data.
+
+To record explicit task feedback, save one of these objects as feedback.json.
+
+```json
+{ "task": "work", "feedback": "correct", "replaces": "format", "text": "Ship JSON before CSV" }
+```
+
+```json
+{ "task": "work", "feedback": "reinforce", "text": "Keep examples short" }
+```
+
+Run `boron-context memory feedback --project demo --file feedback.json --revision INSPECT`.
+A reviewed task is required. Corrections also require a reviewed decision. Boron derives a
+stable lesson ID, deduplicates submissions and stages the lesson. Use review after checking it.
+The corrected decision disappears from resume and intent results while that lesson applies.
+Delete the lesson to withdraw it. Editing the original invalidates the old correction.
+No background collection, model training or automatic approval occurs.
+
+## Optional NAS or cloud exchange
+
+Sync only the portable projection. Local files remain usable without a network.
+Use a trusted mounted directory supporting exclusive file creation and atomic rename
+or an HTTPS object directory supporting GET, conditional PUT and strong ETags. Replace
+REMOTE with the same directory on both sides. Never use your private store as a replica.
+
+```sh
+# A
+boron-context memory push --project demo --remote REMOTE --select work
+boron-context memory push --project demo --remote REMOTE --select work --revision PUSH --apply
+# B
+boron-context memory pull --project demo --remote REMOTE
+boron-context memory pull --project demo --remote REMOTE --select work --revision PULL --apply
+```
+
+Push only includes shared revisions. Unselected remote records remain intact. Pull changes
+only explicitly selected IDs and clears local review and sharing on changed records.
+Resolve divergent edits by pulling one ID with --winner local or --winner remote,
+reviewing the merged revision, sharing and pushing again. Each preview binds the endpoint,
+local state and remote revision. Repeat preview after concurrent changes.
+
+Use a credential-free URL. Optional BORON_SYNC_TOKEN is sent only when BORON_SYNC_ORIGIN
+equals the HTTPS origin (scheme, host and optional nondefault port). Redirects are blocked.
+Data is visible to the storage provider. No end-to-end encryption is included.
+
+Before a changed push, the prior remote bundle is saved under the local recovery directory.
+Inspect it with the import preview and restore into a fresh local store if needed. Keep
+independent backups and prune private recovery copies manually. A crash can leave a .lock
+file. Check all writers are stopped before removing a stale lock. On an ambiguous error
+inspect the remote again before retrying. Corrupt data fails closed. File replicas assume
+cooperating writers on the same filesystem. Asynchronously mirrored folders cannot guarantee
+mutual exclusion. No periodic background synchronization is installed.
+
+Run `npx vitest run tests/project-memory.test.ts tests/memory-transfer.test.ts` to exercise
+the Inspector, MCP, correction and withdrawal, two offline homes, concurrent changes,
+invalid data and simulated HTTPS failures without connecting to an external service.

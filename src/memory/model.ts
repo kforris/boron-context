@@ -4,7 +4,7 @@ import { z } from 'zod'
 // The wire format is a positive list. There is no field for a prompt, raw tool I/O,
 // credentials, session handles, approval, or local visibility/review decisions.
 const sensitive =
-  /(?:[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]|[a-z]:[\\/]|\\\\|\/(?:users|home|root|private|var|etc|mnt|volumes)\/|:\/\/|[\w.+-]+@[\w.-]+|-----BEGIN|(?:bearer|basic)\s+\S+|(?:password|passwd|secret|token|api[_ -]?key|authorization|cookie|密钥|密码)["']?\s*[:=]|(?:github_pat_|gh[pousr]_|sk-|AKIA|xox[baprs]-)\S{5,}|eyJ[\w-]+\.[\w-]+\.[\w-]+|[a-z0-9+/=_-]{48,})/i
+  /(?:[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]|[a-z]:[\\/]|\\\\|\/(?:users|home|root|private|var|etc|mnt|volumes)\/|:\/\/|[\w.+-]+@[\w.-]+|-----BEGIN|(?:bearer|basic)\s+\S+|(?:password|passwd|secret|token|api[_ -]?key|authorization|cookie|密钥|密码)["']?\s*[:=]|\b(?:github_pat_|gh[pousr]_|sk-|AKIA|xox[baprs]-)\S{5,}|eyJ[\w-]+\.[\w-]+\.[\w-]+|[a-z0-9+/=_-]{48,})/i
 export const label = z
   .string()
   .min(1)
@@ -44,7 +44,8 @@ export const contentSchema = z.discriminatedUnion('kind', [
     task: label,
     feedback: z.enum(['reinforce', 'correct']),
     text: note,
-    replaces: label.optional()
+    replaces: label.optional(),
+    targetRevision: hash.optional()
   }),
   z.strictObject({ kind: z.literal('deleted') })
 ])
@@ -197,10 +198,20 @@ export function context(s: State, id?: string) {
   const active = s.data.entries.filter(
     (e) => s.reviewed.includes(digest(e)) && e.content.kind !== 'deleted'
   )
-  const superseded = new Set(
-    active.flatMap(({ content: c }) => (c.kind === 'lesson' && c.replaces ? [c.replaces] : []))
+  const decisions = new Map(
+    active.filter((e) => e.content.kind === 'decision').map((e) => [e.id, digest(e)])
   )
-  const entries = active
+  const valid = active.filter(
+    ({ content: c }) =>
+      c.kind !== 'lesson' ||
+      (c.feedback === 'reinforce'
+        ? !c.replaces
+        : !!c.replaces && !!c.targetRevision && decisions.get(c.replaces) === c.targetRevision)
+  )
+  const superseded = new Set(
+    valid.flatMap(({ content: c }) => (c.kind === 'lesson' && c.replaces ? [c.replaces] : []))
+  )
+  const entries = valid
     .filter((e) => !superseded.has(e.id) && (!id || e.id === id))
     .map((e) => ({
       ...e,

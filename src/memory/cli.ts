@@ -1,4 +1,6 @@
 import { parseArgs } from 'node:util'
+import { sync } from './sync.js'
+import { learn, route, localEncoder } from './intent.js'
 import { createPool, loadDatabaseConfig } from '../db/pool.js'
 import { capture } from './adapter.js'
 import { install, serveMemory } from './agent.js'
@@ -25,6 +27,8 @@ export async function memory(args: string[]) {
     allowPositionals: true,
     options: {
       project: { type: 'string' },
+      query: { type: 'string' },
+      remote: { type: 'string' },
       id: { type: 'string' },
       source: { type: 'string' },
       file: { type: 'string' },
@@ -38,7 +42,7 @@ export async function memory(args: string[]) {
   })
   const [op] = positionals
   if (!op || op === 'help')
-    return 'memory <inspect|add|edit|capture|delete|review|share|resume|preview|export|import|opencode|mcp> --project KEY (see docs/memory-cli.md)'
+    return 'memory <inspect|add|edit|capture|delete|review|share|resume|preview|export|import|opencode|mcp|intent|feedback|pull|push> --project KEY (see docs/memory-cli.md)'
   if (positionals.length !== 1) throw new Error('Choose one operation')
   const project = parse(label, v.project)
   const id = () => parse(label, v.id)
@@ -47,8 +51,31 @@ export async function memory(args: string[]) {
     if (!v[key]) throw new Error('Missing --' + key)
     return v[key]
   }
+  if (op === 'push' || op === 'pull') {
+    if (!v.remote) throw new Error('Missing --remote')
+    return sync(project, {
+      mode: op,
+      remote: v.remote,
+      select: ids,
+      revision: v.revision,
+      winner: v.winner,
+      apply: v.apply
+    })
+  }
   if (op === 'mcp') return serveMemory(project, required('root'))
   if (op === 'opencode') return install(project, required('root'), !v.legacy, !!v.apply)
+  if (op === 'intent')
+    return route(
+      await read(project),
+      v.query ?? '',
+      process.env.BORON_MEMORY_ENCODER ? localEncoder(process.env.BORON_MEMORY_ENCODER) : undefined
+    )
+  if (op === 'feedback')
+    return mutate(project, async (s) => {
+      if (required('revision') !== digest(s)) throw new Error('Stale inspector')
+      const id = learn(s, await load(required('file')))
+      return { id, ...inspect(s) }
+    })
   if (op === 'inspect') return inspect(await read(project))
   if (op === 'resume') return context(await read(project), v.id)
   if (op === 'preview' || op === 'export') {
