@@ -15,9 +15,14 @@
 
 </div>
 
+**Our vision is for coding agents to understand a project better every time they work on it.**
+
 Boron Context is an open-source project memory service that runs on your machine. It keeps
 decisions, constraints and verified results in a database you control. At the start of a task,
 it gives the agent a small **Context Capsule** with sources the agent can check.
+
+For privacy, Boron skips raw conversation transcripts and keeps private Codex state intact.
+It leaves uncertain claims open for review and stops when the project identity is ambiguous.
 
 Suppose your team chose JSON for its first export. A week later you start a fresh session and ask
 for a CSV comparison. The new agent needs the original decision, the rule about generated files
