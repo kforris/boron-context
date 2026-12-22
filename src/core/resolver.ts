@@ -113,7 +113,7 @@ export class ContextResolver {
             sourceType: adapter.sourceType,
             status: adapter.sourceType === 'snapshot' && liveAttempted ? 'fallback' : 'succeeded'
           })
-          if (planned.layer === 'ontology') break
+          if (planned.layer === 'ontology') continue
           if (adapter.sourceType === 'live') {
             liveSucceeded = true
             continue
@@ -202,7 +202,11 @@ export class ContextResolver {
     const matching = this.options.adapters
       .filter((adapter) => adapter.layer === stage.layer)
       .sort((left, right) => left.name.localeCompare(right.name))
-    if (stage.layer === 'ontology') return matching.slice(0, 1)
+    if (stage.layer === 'ontology')
+      return [
+        ...matching.filter((a) => !a.supplemental).slice(0, 1),
+        ...matching.filter((a) => a.supplemental)
+      ]
 
     const live = matching.filter((adapter) => adapter.sourceType === 'live')
     const snapshots = matching.filter((adapter) => adapter.sourceType === 'snapshot')

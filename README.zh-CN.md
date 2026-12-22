@@ -24,8 +24,8 @@ Boron Context 是运行在你自己电脑上的开源项目记忆服务。你决
 [简短的项目记录](examples/first-use-project/PROJECT-CONTEXT.md)里就够了。
 
 **现在可以试用**仓库内置的 Codex 插件。其他客户端可通过[本地 HTTP 和 MCP 接口](docs/reference.md)
-接入。项目处于预览阶段。按项目导出和可直接安装的 OpenCode 集成仍在
-[方案阶段](docs/project-memory.md#中文说明)。
+接入。预览分支还提供[单项目记忆迁移和 OpenCode 安装命令](docs/memory-cli.md)。
+运行 `npm run demo:memory` 就能在两个独立的临时目录间测试接续。
 
 [快速开始](#快速开始) · [工作原理](#工作原理) · [Codex 自动接入](#codex-自动接入) ·
 [Spatial Inspector](#spatial-inspector) · [文档导航](#文档导航) · [安全说明](SECURITY.md)

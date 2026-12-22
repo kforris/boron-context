@@ -20,6 +20,7 @@ export interface ContextAdapter {
   readonly layer: ContextLayer
   readonly name: string
   readonly sourceType: AdapterSourceType
+  readonly supplemental?: boolean
   health(): Promise<{ readonly ok: boolean; readonly detail?: string }>
   search(input: AdapterSearchInput): Promise<readonly Evidence[]>
 }

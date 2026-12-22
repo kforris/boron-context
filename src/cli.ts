@@ -23,6 +23,12 @@ const command = process.argv[2] ?? 'help'
 
 try {
   switch (command) {
+    case 'memory': {
+      const { memory } = await import('./memory/cli.js')
+      const result = await memory(process.argv.slice(3))
+      if (result !== undefined) console.log(JSON.stringify(result, null, 2))
+      break
+    }
     case 'serve':
       await serve()
       break
@@ -301,6 +307,7 @@ function help(): void {
   console.log(`Boron Context 0.7
 
 Usage:
+  boron-context memory help    Inspect, transfer or serve offline project memory
   boron-context serve          Start the headless local daemon
   boron-context migrate        Apply PostgreSQL migrations
   boron-context health         Read daemon health

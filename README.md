@@ -24,8 +24,9 @@ for a CSV comparison. The new agent needs the original decision, the rule about 
 and the next step. All three fit in a short [project note](examples/first-use-project/PROJECT-CONTEXT.md).
 
 **Try it today** with the included Codex plugin. Other clients can use the
-[local HTTP and MCP interfaces](docs/reference.md). The project is pre-alpha. A portable
-per-project export and a packaged OpenCode integration are still [proposals](docs/project-memory.md).
+[local HTTP and MCP interfaces](docs/reference.md). This pre-alpha branch also includes
+[portable memory and an OpenCode installer](docs/memory-cli.md). Run `npm run demo:memory`
+to try a handoff in two temporary directories.
 
 [Get started](#quick-start) · [How it works](#how-it-works) ·
 [Codex integration](#automatic-with-codex) · [Spatial Inspector](#spatial-inspector) ·

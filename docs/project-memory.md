@@ -2,8 +2,9 @@
 
 [中文说明](#中文说明) · [API reference](reference.md) · [Validation status](validation-status.md)
 
-**Design note.** The first section describes the current source tree. The transfer workflow
-below is a proposal. It has no release date.
+**Design note.** This document records the original transfer proposal. See the
+[offline memory CLI](memory-cli.md) for the implementation and current limits.
+本页保留初始提案，实际用法和限制请参阅[命令行指南](memory-cli.md)。
 
 ## What you control today
 

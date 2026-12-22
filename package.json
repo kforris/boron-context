@@ -13,6 +13,7 @@
     "migrations",
     "scripts/reconcile_github_pr.py",
     "docs/trusted-continuity.md",
+    "docs/memory-cli.md",
     "README.md",
     "LICENSE"
   ],
@@ -20,6 +21,7 @@
     "build": "tsc -p tsconfig.json",
     "check": "npm run plugin:check && npm run typecheck && npm test && npm run lifecycle:test && npm run continuity:test && npm run eval:continuity && npm run eval:production-shaped",
     "dev": "tsx src/cli.ts serve",
+    "demo:memory": "npm run build --silent && node scripts/memory-demo.mjs",
     "eval:continuity": "npm run build --silent && node dist/eval/continuity-eval.js",
     "eval:production-shaped": "npm run build --silent && node dist/eval/production-shaped-eval.js",
     "lifecycle:test": "python3 -m unittest tests.test_macos_lifecycle",
@@ -62,6 +64,7 @@
     "node": ">=20.19.0"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "pg": "^8.22.0",
     "three": "^0.185.1",
     "zod": "^4.6.7"
