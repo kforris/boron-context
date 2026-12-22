@@ -4,7 +4,7 @@
 
 # Boron Context
 
-**面向 Coding Agent 的持久项目上下文。**
+**换一个 AI，项目记忆依然在你手里。**
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -15,30 +15,32 @@
 
 </div>
 
-**Coding Agent 每次参与项目，都应该比上一次更理解它。**
+Boron Context 是运行在你自己电脑上的开源项目记忆服务。你决定把哪些项目决策、约束和已验证的
+结果保存在本地数据库里。每次开始工作，Boron 会选取相关记录，组成一份附有出处的简短资料
+（**Context Capsule**），供 Agent 核对。
 
-Boron Context 是面向 Codex 和其他 Coding Agent 的开源、本地上下文底座。每个任务开始时，
-它会提供一份小而有来源的 **Context Capsule**；任务验证完成后，只保留下一位 Agent 真正需要的
-决策、结果和关系变化。
+比如团队已经决定先支持 JSON 导出。一周后你新开对话，让另一个 Agent 比较 CSV 方案。它需要知道
+当时的决定、生成文件的提交规则，以及这次要交付什么。三件事写在一份
+[简短的项目记录](examples/first-use-project/PROJECT-CONTEXT.md)里就够了。
 
-> 不建立对话仓库；默认不调用 LLM；不修改 Codex 私有状态。未确定的事实保持可审阅，项目
-> 身份存在歧义时 fail-closed。
+**现在可以试用**仓库内置的 Codex 插件。其他客户端可通过[本地 HTTP 和 MCP 接口](docs/reference.md)
+接入。项目处于预览阶段。按项目导出和可直接安装的 OpenCode 集成仍在
+[方案阶段](docs/project-memory.md#中文说明)。
 
 [快速开始](#快速开始) · [工作原理](#工作原理) · [Codex 自动接入](#codex-自动接入) ·
 [Spatial Inspector](#spatial-inspector) · [文档导航](#文档导航) · [安全说明](SECURITY.md)
 
 ## 为什么需要 Boron
 
-Coding Agent 在单次任务中已经很强，但项目理解通常被困在聊天记录里。下一次任务仍要重新查找
-仓库结构、历史决策、约束条件和当前状态。
-
-Boron 把这些反复解释转化为耐久的项目基础设施：
+自动压缩能让一段很长的对话继续下去。新会话却未必能读到上次的摘要。借助 Boron，下一次任务
+可以直接查到相关的项目依据，省去重新翻阅聊天记录的过程。
 
 | 任务开始                                   | 工作期间                           | 下一次任务                           |
 | ------------------------------------------ | ---------------------------------- | ------------------------------------ |
 | 解析准确项目，只检索相关且有来源的上下文。 | 把未确定事实与已确认语义明确分开。 | 复用已验证结果，而不是重放整段对话。 |
 
-变聪明的不是重新训练后的模型，而是变得更结构化、有来源、可复用的**项目上下文**。
+你可以查看来源、请求纠正错误，或[备份数据库](docs/operating-manual.zh-CN.md)。Boron 检索资料
+无需调用大模型。接入云端 Agent 时，交给它的上下文仍可能离开你的电脑，请先核对分享范围。
 
 ## 快速开始
 
@@ -168,8 +170,11 @@ Boron 可以把审阅图投射到桌面 3D workbench 或 Quest 3 passthrough 中
 
 ## 项目状态
 
-Boron Context 当前为 **pre-alpha**，主要面向 Apple Silicon macOS 上的本地开发。v0.7
-基础能力包括：
+Boron Context 当前为 **pre-alpha**，主要面向 Apple Silicon macOS 上的本地开发。
+[GitHub 最新发行版](https://github.com/kforris/boron-context/releases/latest)与
+[开发版本](package.json)可能不同，发布依据见[验证记录](docs/validation-status.md)。
+
+当前源码已包含以下能力。
 
 - 受信任的 Codex 生命周期 hook，以及可续接、带 lease 的 session；
 - 隐私安全、幂等的 task-to-project 同步；
