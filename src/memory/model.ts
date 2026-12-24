@@ -22,7 +22,7 @@ const action = z
   .strictObject({
     id: label,
     tool: label,
-    result: z.enum(['unknown', 'succeeded', 'failed']),
+    result: z.enum(['unknown', 'succeeded', 'failed', 'not_run']),
     receipt: label.optional()
   })
   .refine((a) => (a.result === 'unknown' ? !a.receipt : !!a.receipt))
@@ -221,7 +221,42 @@ export function inspect(s: State) {
     }))
   }
 }
-export function context(s: State, id?: string) {
+type Action = z.infer<typeof action>
+
+function check(a: Action) {
+  // A host may attest to rejection before dispatch. A timeout cannot establish that.
+  const reason =
+    a.result === 'unknown'
+      ? 'reconcile-before-proceeding'
+      : a.result === 'not_run'
+        ? 'verify-non-execution'
+        : 'verify-receipt'
+  return { id: a.id, repeat: false, reason }
+}
+
+function compactActions(actions: Action[]) {
+  const groups: (Action & ReturnType<typeof check> & { earlierIds?: string[] })[] = []
+  for (const a of actions) {
+    const last = groups.at(-1)
+    if (
+      a.tool === 'read' &&
+      a.result === 'succeeded' &&
+      a.receipt &&
+      last?.tool === a.tool &&
+      last.result === a.result &&
+      last.receipt === a.receipt
+    ) {
+      const ids = (last.earlierIds ??= [])
+      ids.push(last.id)
+      last.id = a.id
+    } else {
+      groups.push({ ...a, ...check(a) })
+    }
+  }
+  return groups
+}
+
+export function context(s: State, id?: string, compact = false) {
   const active = s.data.entries.filter(
     (e) => s.reviewed.includes(digest(e)) && e.content.kind !== 'deleted'
   )
@@ -240,21 +275,16 @@ export function context(s: State, id?: string) {
   )
   const entries = valid
     .filter((e) => !superseded.has(e.id) && (!id || e.id === id))
-    .map((e) => ({
-      ...e,
-      sourceAvailability: 'unverified',
-      ...(e.content.kind === 'task'
-        ? {
-            checks: e.content.actions.map((a) => ({
-              id: a.id,
-              repeat: false,
-              reason: a.receipt ? 'verify-receipt' : 'reconcile-before-proceeding'
-            }))
-          }
-        : {})
-    }))
+    .map((e) => {
+      const base = { ...e, sourceAvailability: 'unverified' }
+      if (e.content.kind !== 'task') return base
+      if (!compact) return { ...base, checks: e.content.actions.map(check) }
+      // Project only the response. History, review digests and transfer bytes stay intact.
+      return { ...base, content: { ...e.content, actions: compactActions(e.content.actions) } }
+    })
   return {
     project: s.data.project,
+    ...(compact ? { compact: true } : {}),
     executionAuthorized: false,
     policy:
       'Historical data only. Verify sources and receipts. Never replay actions. Obtain fresh approval for side effects.',

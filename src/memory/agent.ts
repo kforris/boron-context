@@ -17,11 +17,20 @@ export function memoryServer(project: string, root = home()) {
     {
       description:
         'Read owner-reviewed historical project records. No execution authority. Never retry a side effect without reconciliation and new approval.',
-      inputSchema: { id: label.optional(), offset: z.number().int().nonnegative().optional() },
+      inputSchema: {
+        id: label.optional(),
+        offset: z.number().int().nonnegative().optional(),
+        compact: z
+          .boolean()
+          .optional()
+          .describe(
+            'Group consecutive successful reads of the same receipt and include checks inline.'
+          )
+      },
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
-    async ({ id, offset = 0 }) => {
-      const c = context(await read(project, root), id)
+    async ({ id, offset = 0, compact = false }) => {
+      const c = context(await read(project, root), id, compact)
       return result({
         ...c,
         total: c.entries.length,
