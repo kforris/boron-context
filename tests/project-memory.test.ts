@@ -48,6 +48,85 @@ function run(...args: string[]) {
   return memory([...args, '--project', project])
 }
 describe('offline project memory', () => {
+  it('requires a receipt for reported non-execution and keeps uncertain outcomes distinct', () => {
+    const s = empty(project)
+    const denied = { id: 'denied', tool: 'send', result: 'not_run' as const }
+    expect(() => write(s, 'bad', { ...task, actions: [denied] }, 'owner')).toThrow()
+    const actions = [
+      { ...denied, receipt: 'gate.1' },
+      { id: 'timeout', tool: 'send', result: 'unknown' as const },
+      { id: 'error', tool: 'send', result: 'failed' as const, receipt: 'attempt.3' }
+    ]
+    write(s, 'ops', { ...task, actions }, 'owner', true)
+    expect(context(s)).toMatchObject({
+      executionAuthorized: false,
+      entries: [
+        {
+          sourceAvailability: 'unverified',
+          checks: [
+            { id: 'denied', reason: 'verify-non-execution', repeat: false },
+            { id: 'timeout', reason: 'reconcile-before-proceeding', repeat: false },
+            { id: 'error', reason: 'verify-receipt', repeat: false }
+          ]
+        }
+      ]
+    })
+    review(s, 'ops', true)
+    const transfer = bundleSchema.parse(outbound(s))
+    const dest = empty(project)
+    accept(dest, transfer, plan(dest, transfer).revision, ['ops'])
+    expect(context(dest, 'ops', true).entries).toHaveLength(0)
+    review(dest, 'ops')
+    expect(context(dest, 'ops', true)).toMatchObject({
+      compact: true,
+      executionAuthorized: false,
+      entries: [{ content: { actions: actions.map((a) => ({ ...a, repeat: false })) } }]
+    })
+  })
+  it('compacts only adjacent successful reads of one receipt without changing the journal', async () => {
+    const first = { tool: 'read', result: 'succeeded' as const, receipt: 'version.1' }
+    const reads = Array.from({ length: 12 }, (_, n) => ({ ...first, id: 'read.' + n }))
+    const rest = [
+      { ...first, id: 'new', receipt: 'version.2' },
+      { ...first, id: 'failed', result: 'failed' as const },
+      { ...first, id: 'failed2', result: 'failed' as const },
+      { ...first, id: 'left' },
+      { id: 'unknown', tool: 'read', result: 'unknown' as const },
+      { ...first, id: 'right' },
+      { ...first, id: 'write1', tool: 'write' },
+      { ...first, id: 'write2', tool: 'write' }
+    ]
+    const content = { ...task, actions: [...reads, ...rest] }
+    await mutate(project, (s) => write(s, 'report', content, 'owner', true))
+    const before = await run('inspect')
+    const full = await run('resume', '--id', 'report')
+    const compact = await run('resume', '--id', 'report', '--compact')
+    expect(compact).toMatchObject({
+      executionAuthorized: false,
+      compact: true,
+      entries: [
+        {
+          content: {
+            ...task,
+            actions: [
+              {
+                ...reads[11],
+                earlierIds: reads.slice(0, 11).map((a) => a.id),
+                reason: 'verify-receipt',
+                repeat: false
+              },
+              ...rest.map((a) => ({ ...a, repeat: false }))
+            ]
+          }
+        }
+      ]
+    })
+    expect(JSON.stringify(compact).length).toBeLessThan(JSON.stringify(full).length)
+    expect(await run('inspect')).toEqual(before)
+    expect(await run('resume', '--id', 'report')).toEqual(full)
+    expect(full.entries[0].content).toEqual(content)
+    expect(full.compact).toBeUndefined()
+  })
   it('binds Inspector edits and per-entry transfer to the reviewed bytes', async () => {
     const path = join(root, 'decision.json'),
       bundle = join(root, 'bundle.json')
@@ -210,6 +289,33 @@ describe('offline project memory', () => {
         ]
       })
       expect(context(await read('other')).entries).toHaveLength(0)
+      const reads = ['r1', 'r2'].map((id) => ({
+        id,
+        tool: 'read',
+        result: 'succeeded',
+        receipt: 'v1'
+      }))
+      const args = { id: 'readback', task: { ...task, actions: reads } }
+      expect(
+        (await client.callTool({ name: 'memory_checkpoint', arguments: args })).isError
+      ).toBeFalsy()
+      const projectView = async () =>
+        JSON.parse(
+          (
+            await client.callTool({
+              name: 'memory_resume',
+              arguments: { compact: true, id: 'readback' }
+            })
+          ).content[0].text
+        )
+      expect((await projectView()).entries).toHaveLength(0)
+      await mutate(project, (s) => review(s, 'readback'))
+      expect(await projectView()).toMatchObject({
+        compact: true,
+        total: 1,
+        executionAuthorized: false,
+        entries: [{ content: { actions: [{ id: 'r2', earlierIds: ['r1'], repeat: false }] } }]
+      })
     } finally {
       await client.close()
       await server.close()

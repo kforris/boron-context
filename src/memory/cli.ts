@@ -38,6 +38,7 @@ export async function memory(args: string[]) {
       winner: { type: 'string' },
       root: { type: 'string' },
       apply: { type: 'boolean' },
+      compact: { type: 'boolean' },
       legacy: { type: 'boolean' }
     }
   })
@@ -78,7 +79,7 @@ export async function memory(args: string[]) {
       return { id, ...inspect(s) }
     })
   if (op === 'inspect') return inspect(await read(project))
-  if (op === 'resume') return context(await read(project), v.id)
+  if (op === 'resume') return context(await read(project), v.id, v.compact)
   if (op === 'preview' || op === 'export') {
     const bundle = outbound(await read(project), ids)
     if (op === 'preview') return { revision: digest(bundle), bundle }

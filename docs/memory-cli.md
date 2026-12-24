@@ -65,6 +65,30 @@ consistency, not authorship. There is no transferred login, execution grant, aut
 replay or receipt verifier. Reconcile unknown outcomes against the original service.
 Agents with independent shell access can bypass local file controls.
 
+### Resume with tool receipts
+
+Use `unknown` for a lost connection, a timeout or any operation whose outcome needs
+reconciliation. When the host records that a tool was rejected before execution, it
+can instead supply a reference to that decision.
+
+```json
+{ "id": "attempt2", "tool": "export", "result": "not_run", "receipt": "gate.42" }
+```
+
+Resume marks this action with `verify-non-execution`. Check the referenced decision
+at its source. A failed tool may already have made changes. Never infer `not_run`
+from error text or retry automatically. Older readers reject this new result value,
+so upgrade readers before storing or transferring records that use it. Existing
+checkpoints need no migration.
+
+For a shorter view, run `boron-context memory resume --project demo --id work --compact`
+or call `memory_resume` with `{"id":"work","compact":true}`. Each action carries its
+own `repeat` and `reason` fields in place of the separate checks list. Consecutive
+successful `read` actions with the same receipt use the last ID and keep earlier IDs
+in order in `earlierIds`. Give each resource version its own receipt. Other actions
+remain separate. This view preserves the goal, progress, next step and questions.
+Use the default view to see every step. Neither view modifies stored or shared records.
+
 ## OpenCode and other agents
 
 ```sh
