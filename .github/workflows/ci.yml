@@ -29,6 +29,26 @@ jobs:
       - run: npm run check
       - run: npm audit --omit=dev --audit-level=high
 
+  portable:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, macos-15, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - if: runner.os == 'Linux'
+        run: npm install --no-save --ignore-scripts @rolldown/binding-linux-x64-gnu@1.1.5
+      - run: npm run build
+      - run: npm test -- tests/portable-beta.test.ts tests/tool-loop.test.ts tests/project-memory.test.ts tests/platform.test.ts tests/project-registry.test.ts tests/live-adapters.test.ts tests/hook-lifecycle.test.mjs
+      - run: node dist/cli.js demo
+      - run: node scripts/handoff-benchmark.mjs
+      - run: npm pack --dry-run --ignore-scripts
+
   macos-menu-bar:
     # Swift 6 builds a macOS 14 deployment target; the macOS 15 image supplies the Swift 6 toolchain.
     runs-on: macos-15

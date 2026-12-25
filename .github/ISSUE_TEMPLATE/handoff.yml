@@ -1,0 +1,42 @@
+name: 'Handoff feedback · 任务交接反馈'
+description: 'Tell us what a new agent remembered or missed. 中文或英文都可以。'
+title: '[Handoff] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use a small fictional example. Omit chats, keys, customer data, local paths, exports and screenshots.
+        此处公开可见。请用虚构的小例子，勿贴真实对话、密钥、客户资料、本机路径、导出包或截图。
+        If you found a security issue, follow [SECURITY.md](https://github.com/kforris/boron-context/blob/main/SECURITY.md).
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: 'How far did you get? · 进行到哪一步？'
+      options:
+        - 'Setup blocked · 安装受阻'
+        - 'Demo only · 只跑过演示'
+        - 'Real task resumed · 实际任务顺利接上'
+        - 'Had to repeat context · 需要重新解释'
+        - 'Missing, stale or wrong information · 信息丢失、过期或错误'
+        - 'Repeated action or unclear result · 动作重复或结果不明'
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 'Tools and platform · 使用的工具和平台'
+      placeholder: 'OpenCode → fresh OpenCode session, macOS, Node 22, main / short commit'
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: 'What carried over? What did you have to explain again? · 接上了什么？还要重说什么？'
+      placeholder: 'I expected the next agent to check the last export. It asked me which format we had chosen.'
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 'How did you verify the outcome? · 你怎么确认结果的？'
+      description: 'Describe a check in words. No logs or attachments. 请用文字描述检查方法，勿上传日志或附件。'

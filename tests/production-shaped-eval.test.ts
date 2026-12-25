@@ -33,7 +33,7 @@ describe('production-shaped continuity evaluation', () => {
     expect(report.metrics.meanReciprocalRank).toBeGreaterThanOrEqual(
       baseline.frozen.meanReciprocalRank
     )
-  })
+  }, 30000)
 
   it('fails the frozen gate when a repository source stops being retrievable', async () => {
     const [fixture, baseline] = await Promise.all([

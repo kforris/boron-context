@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readdir, readFile, realpath, stat } from 'node:fs/promises'
-import { basename, relative, resolve } from 'node:path'
+import { basename, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { AdapterSearchInput } from '../core/context-adapter.js'
 import type { Evidence } from '../core/contracts.js'
@@ -87,7 +87,7 @@ export async function searchMarkdownSources(
       const info = await stat(canonicalPath)
       if (!info.isFile() || info.size > MAX_FILE_BYTES) continue
       const content = await readFile(canonicalPath, 'utf8')
-      const localPath = relative(root, canonicalPath)
+      const localPath = relative(root, canonicalPath).split(sep).join('/')
       const title = markdownTitle(content) ?? basename(canonicalPath, '.md')
       const searchable = `${title}\n${localPath}\n${content}`
       if (

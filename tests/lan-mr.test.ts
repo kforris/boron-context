@@ -60,7 +60,11 @@ describe('paired read-only LAN MR gateway', () => {
       directory: join(directory, 'certificates'),
       host: '127.0.0.1',
       hostname: 'localhost',
-      opensslCommand: '/usr/bin/openssl'
+      opensslCommand:
+        process.env.BORON_TEST_OPENSSL ||
+        (process.platform === 'win32'
+          ? join(process.env.ProgramFiles || 'C:/Program Files', 'Git', 'usr', 'bin', 'openssl.exe')
+          : '/usr/bin/openssl')
     })
     const pairing = await LanMrPairingAuthority.create({
       pairingSecretPath: join(directory, 'pairing.secret'),

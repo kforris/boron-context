@@ -1,5 +1,5 @@
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { posix, win32 } from 'node:path'
 
 export interface PlatformPaths {
   readonly configDirectory: string
@@ -12,7 +12,10 @@ export function platformPaths(
   platform: NodeJS.Platform = process.platform,
   env: NodeJS.ProcessEnv = process.env
 ): PlatformPaths {
-  const home = resolve(env.HOME ?? homedir())
+  const { join, resolve } = platform === 'win32' ? win32 : posix
+  const home = resolve(
+    (platform === 'win32' ? env.USERPROFILE : undefined) ?? env.HOME ?? homedir()
+  )
   if (platform === 'darwin') {
     const base = join(home, 'Library', 'Application Support', 'Boron Context')
     return {

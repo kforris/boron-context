@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0-beta.1 — Portable handoffs
+
+- Try an isolated offline demo from a release archive. Preview MCP settings for OpenCode, Claude Code and Codex.
+- Inspect project memory in an offline HTML snapshot. Coordinate local claims and independent review on a task board.
+- Embed a text failover SDK with caller-supplied safety checks and file state verification. Preserve tool call outcomes across Chat Completions and Responses.
+- Reproduce a synthetic handoff benchmark and check the portable path on Windows, macOS and Linux.
+
+The portable package is in beta. The wider service remains pre-alpha. See [scope and limits](docs/portable-beta.md).
+
 ## 0.9.0 — Trusted continuation (2026-09-28)
 
 - Prioritize task-relevant design and vision evidence over routine audit records, with bilingual

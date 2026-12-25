@@ -15,23 +15,50 @@
 
 </div>
 
-**Our vision is for coding agents to understand a project better every time they work on it.**
+**Your agent timed out in the middle of an export. Would the next agent run it twice?**
 
-Boron Context is an open-source project memory service that runs on your machine. It keeps
-decisions, constraints and verified results in a database you control. At the start of a task,
-it gives the agent a small **Context Capsule** with sources the agent can check.
+Boron saves selected project decisions, progress and tool outcomes on your machine. A new agent
+can ask what changed, what remains uncertain and what to check next. You choose which records travel
+between tools. A handoff never grants permission to repeat an action.
 
-For privacy, Boron skips raw conversation transcripts and keeps private Codex state intact.
-It leaves uncertain claims open for review and stops when the project identity is ambiguous.
+## Try a handoff
 
-Suppose your team chose JSON for its first export. A week later you start a fresh session and ask
-for a CSV comparison. The new agent needs the original decision, the rule about generated files
-and the next step. All three fit in a short [project note](examples/first-use-project/PROJECT-CONTEXT.md).
+**[Portable beta](docs/portable-beta.md) · Run one command with Node.js 22.** Download the demo from [GitHub Releases](https://github.com/kforris/boron-context/releases/tag/v0.10.0-beta.1). No model key needed.
 
-**Try it today** with the included Codex plugin. Other clients can use the
-[local HTTP and MCP interfaces](docs/reference.md). This pre-alpha branch also includes
-[portable memory and an OpenCode installer](docs/memory-cli.md). Run `npm run demo:memory`
-to try a handoff in two temporary directories.
+```sh
+npx --yes https://github.com/kforris/boron-context/releases/download/v0.10.0-beta.1/boron-context-0.10.0-beta.1.tgz demo
+```
+
+Or build from source.
+
+Use Node.js 22 and npm. The demo runs from the source checkout. After dependency installation,
+it runs offline without a model key, PostgreSQL or a background service.
+
+```sh
+git clone https://github.com/kforris/boron-context.git
+cd boron-context
+npm ci --ignore-scripts
+npm run demo:memory
+```
+
+The demo saves a sample task, exports the selected record and removes the first temporary store.
+A second store imports it. After review, an independent MCP client reads the handoff.
+
+| What the client sees                             | What the next agent should do                          |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| `JSON ships first`                               | Preserve the original decision.                        |
+| `result: unknown`                                | Check the export log before acting.                    |
+| `repeat: false` and `executionAuthorized: false` | Wait for evidence and fresh approval before any retry. |
+
+This example uses synthetic data. The host agent must enforce these checks. Boron cannot stop an
+independent shell command, and the public demo does not switch model providers.
+
+**Next** · [Connect OpenCode](docs/memory-cli.md#opencode-and-other-agents) ·
+[Install the full Codex service](#quick-start) · [Inspect the example](scripts/memory-demo.mjs)
+
+**Help us test a real handoff.** What did you have to tell the second agent again?
+[Share a redacted example](https://github.com/kforris/boron-context/issues/new?template=handoff.yml).
+If this helped you pick up a task, a star helps other developers find the project.
 
 [Get started](#quick-start) · [How it works](#how-it-works) ·
 [Codex integration](#automatic-with-codex) · [Spatial Inspector](#spatial-inspector) ·
@@ -39,6 +66,16 @@ to try a handoff in two temporary directories.
 [Security](SECURITY.md)
 
 ## Why Boron
+
+Our vision is for coding agents to understand a project better every time they work on it.
+Boron stores project decisions, constraints and verifiable outcomes in a database you control.
+Its local retrieval service selects a short **Context Capsule** with sources. It skips raw
+conversation transcripts and keeps private Codex state intact. Uncertain claims stay open for
+review. If two projects could match, the agent should resolve the ambiguity before proceeding.
+
+For example, a team comparing CSV and JSON might agree to ship JSON first. Next week, an agent
+needs the decision, the constraints and a way to check what shipped. See the
+[example project note](examples/first-use-project/PROJECT-CONTEXT.md).
 
 Conversation compaction helps an agent keep working in a long session. A fresh session may have
 no access to that summary. Boron gives the next task a way to recover relevant project evidence

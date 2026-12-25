@@ -1,3 +1,5 @@
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   discoverCodexProjects,
@@ -16,8 +18,8 @@ describe('Codex project registry discovery', () => {
         'local-projects': {
           [firstId]: {
             id: firstId,
-            name: 'IMBA Studio',
-            rootPaths: ['/Users/example', '/Users/example/imba-studio']
+            name: 'Example Studio',
+            rootPaths: [resolve('/Users/example'), resolve('/Users/example/example-studio')]
           }
         },
         'project-order': [firstId]
@@ -30,14 +32,14 @@ describe('Codex project registry discovery', () => {
         supersedeAliases: [],
         supersedeObjects: []
       },
-      '/Users/example',
-      async (path) => path === '/Users/example/imba-studio'
+      resolve('/Users/example'),
+      async (path) => path === resolve('/Users/example/example-studio')
     )
 
     expect(projects).toHaveLength(1)
-    expect(projects[0]?.roots).toEqual(['/Users/example/imba-studio'])
+    expect(projects[0]?.roots).toEqual([resolve('/Users/example/example-studio')])
     expect(projects[0]?.ignoredRoots).toEqual([
-      { path: '/Users/example', reason: 'broad_home_root' }
+      { path: resolve('/Users/example'), reason: 'broad_home_root' }
     ])
   })
 
@@ -61,7 +63,7 @@ describe('Codex project registry discovery', () => {
           supersedeAliases: [],
           supersedeObjects: []
         },
-        '/Users/example',
+        resolve('/Users/example'),
         async () => false
       )
     ).rejects.toThrow('Canonical project identity collision')
@@ -83,7 +85,7 @@ describe('Codex project registry discovery', () => {
           codexName: 'Content & Creations',
           canonicalName: 'Content & Creations',
           aliases: ['Content & Creations'],
-          roots: ['/workspace/content'],
+          roots: [resolve('/workspace/content')],
           ignoredRoots: [],
           replaceProjectSourceUri: false,
           removeLegacyLocalRoot: false
@@ -96,7 +98,7 @@ describe('Codex project registry discovery', () => {
           {
             id: 'exact-root',
             name: 'Content workspace',
-            source_uri: 'file:///workspace/content',
+            source_uri: pathToFileURL(resolve('/workspace/content')).href,
             status: 'confirmed',
             metadata: {},
             aliases: []
@@ -118,7 +120,7 @@ describe('Codex project registry discovery', () => {
     expect(plan.projects[0]).toMatchObject({
       projectId: 'exact-root',
       matchReason: 'exact_root',
-      roots: ['/workspace/content'],
+      roots: [resolve('/workspace/content')],
       candidateProjects: [
         {
           id: 'name-only',
@@ -144,7 +146,7 @@ describe('Codex project registry discovery', () => {
         supersedeAliases: [],
         supersedeObjects: []
       },
-      '/Users/example',
+      resolve('/Users/example'),
       async () => false
     )
 
@@ -160,30 +162,30 @@ describe('Codex project registry discovery', () => {
         projects: {},
         independentProjects: [
           {
-            canonicalName: 'MapNook',
-            sourceUri: 'project://mapnook',
-            aliases: ['Map Nook'],
+            canonicalName: 'TestAtlas',
+            sourceUri: 'project://testatlas',
+            aliases: ['Test Atlas'],
             authoritativeRoots: [
-              '/Users/example',
-              '/Users/example/mapnook',
-              '/Users/example/missing'
+              resolve('/Users/example'),
+              resolve('/Users/example/testatlas'),
+              resolve('/Users/example/missing')
             ]
           }
         ]
       },
-      '/Users/example',
-      async (path) => path === '/Users/example/mapnook'
+      resolve('/Users/example'),
+      async (path) => path === resolve('/Users/example/testatlas')
     )
 
     expect(projects).toEqual([
       {
-        canonicalName: 'MapNook',
-        sourceUri: 'project://mapnook',
-        aliases: ['MapNook', 'Map Nook'],
-        roots: ['/Users/example/mapnook'],
+        canonicalName: 'TestAtlas',
+        sourceUri: 'project://testatlas',
+        aliases: ['TestAtlas', 'Test Atlas'],
+        roots: [resolve('/Users/example/testatlas')],
         ignoredRoots: [
-          { path: '/Users/example', reason: 'broad_home_root' },
-          { path: '/Users/example/missing', reason: 'missing_directory' }
+          { path: resolve('/Users/example'), reason: 'broad_home_root' },
+          { path: resolve('/Users/example/missing'), reason: 'missing_directory' }
         ]
       }
     ])

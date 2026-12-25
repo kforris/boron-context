@@ -23,6 +23,10 @@ const command = process.argv[2] ?? 'help'
 
 try {
   switch (command) {
+    case 'demo':
+      if (process.argv.length !== 3) throw Error('Run boron-context demo without arguments')
+      await import(new URL('../scripts/memory-demo.mjs', import.meta.url).href)
+      break
     case 'memory': {
       const { memory } = await import('./memory/cli.js')
       const result = await memory(process.argv.slice(3))
@@ -317,6 +321,8 @@ Usage:
                                Preview or apply Codex plus operator-approved independent projects
   boron-context repair-project-identities --manifest <path> [--apply]
                                Preview or apply explicit non-destructive identity supersessions
+  boron-context demo          Run a local handoff in two temporary stores
+  boron-context memory help   Portable memory, clients and team operations
   boron-context print-launchd  Print a macOS launchd plist
   boron-context install-launchd Install and start the macOS background service
   boron-context quest-inspector [--serial <device>] [--stop]
