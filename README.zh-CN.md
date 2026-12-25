@@ -48,6 +48,10 @@ npm run demo:memory
 这里使用模拟数据，宿主 Agent 负责执行这些检查。Boron 无法阻止独立的终端命令。
 公开演示的范围是交接记忆，不包含自动切换模型供应商。
 
+**从源码试用** · [核对回执，恢复暂停任务](docs/receipt-recovery.md)。例如导出已经成功，
+但第一个 Agent 没收到响应。核对日志后，可以让接手的 Agent 直接复核成果，避免重复导出。
+这组命令需要从 main 构建，已发布的 Beta 1 下载包尚未包含。
+
 [接入 OpenCode](docs/memory-cli.md#opencode-and-other-agents) ·
 [安装完整 Codex 服务](#快速开始) · [查看演示源码](scripts/memory-demo.mjs)
 

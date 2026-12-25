@@ -51,6 +51,11 @@ A second store imports it. After review, an independent MCP client reads the han
 This example uses synthetic data. The host agent must enforce these checks. Boron cannot stop an
 independent shell command, and the public demo does not switch model providers.
 
+**From the source checkout** · [Recover a paused task using its receipt](docs/receipt-recovery.md).
+If the first agent finished an export but lost the response, the next agent can verify the outcome
+and submit it for review without exporting twice. Build from main for these commands. The beta 1
+download predates them.
+
 **Next** · [Connect OpenCode](docs/memory-cli.md#opencode-and-other-agents) ·
 [Install the full Codex service](#quick-start) · [Inspect the example](scripts/memory-demo.mjs)
 
