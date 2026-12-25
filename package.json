@@ -15,6 +15,7 @@
     "scripts/reconcile_github_pr.py",
     "scripts/memory-demo.mjs",
     "docs/portable-beta.md",
+    "docs/receipt-recovery.md",
     "docs/tool-continuity.md",
     "docs/trusted-continuity.md",
     "docs/memory-cli.md",
