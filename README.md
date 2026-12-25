@@ -64,6 +64,7 @@ If the next agent needed information you thought you had saved,
 
 ## Why Boron
 
+The vision behind Boron Context is for agents to understand a project better over time.
 A new session may have no access to the previous chat summary. In the
 [example project note](examples/first-use-project/PROJECT-CONTEXT.md), the team chose JSON
 for its first release. A week later, the next agent needs the reason for that choice and

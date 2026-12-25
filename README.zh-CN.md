@@ -58,7 +58,7 @@ npm run demo:memory
 
 ## 为什么需要 Boron
 
-新会话未必能读到上次的对话摘要。[项目记录示例](examples/first-use-project/PROJECT-CONTEXT.md)中的团队决定先发布 JSON。一周后，接手的 Agent 得知道当初为什么这样选，还要查明到底发布了什么。
+我们希望 Agent 每次接手都能多了解一点项目。新会话未必能读到上次的对话摘要。[项目记录示例](examples/first-use-project/PROJECT-CONTEXT.md)中的团队决定先发布 JSON。一周后，接手的 Agent 得知道当初为什么这样选，还要查明到底发布了什么。
 
 Boron 从你管理的数据库里查找项目，整理出一份带出处的摘要（**Context Capsule**）。它不保存原始对话，也不改动 Codex 的私有状态。遇到同名项目，先确认是哪一个再继续。拿不准的记录留待审核。
 
