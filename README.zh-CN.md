@@ -15,10 +15,9 @@
 
 </div>
 
-**上一个 Agent 导出文件时超时了。换一个 Agent，它会再导出一次吗？**
+Boron 把你选定的项目决策、进度和工具执行结果保存在本机。换工具时，你可以挑出要交给下一个 Agent 的记录。
 
-Boron 把你选定的项目决策、进度和工具结果保存在本机。换工具后，新 Agent 能查到上次做到哪一步、
-哪些结果还没核实、接下来应该查什么。哪些记录可以带走由你决定，接手任务仍需遵守原来的操作权限。
+导出文件时连接超时，文件可能已经写好了。Boron 可以把这次导出的结果记为「待核实」，提醒接手的 Agent 先查日志。拿到交接记录并不意味着有权重新执行。
 
 ## 试一次任务交接
 
@@ -28,10 +27,7 @@ Boron 把你选定的项目决策、进度和工具结果保存在本机。换�
 npx --yes https://github.com/kforris/boron-context/releases/download/v0.10.0-beta.1/boron-context-0.10.0-beta.1.tgz demo
 ```
 
-也可以从源码运行。
-
-准备 Node.js 22 和 npm。以下演示从源码目录运行，装好依赖后可以离线使用，无需模型密钥、
-PostgreSQL 或后台服务。
+从源码运行需要 Node.js 22 和 npm。装好依赖后，演示可以离线运行，无需模型密钥、PostgreSQL 或后台服务。
 
 ```sh
 git clone https://github.com/kforris/boron-context.git
@@ -59,32 +55,23 @@ npm run demo:memory
 [接入 OpenCode](docs/memory-cli.md#opencode-and-other-agents) ·
 [安装完整 Codex 服务](#快速开始) · [查看演示源码](scripts/memory-demo.mjs)
 
-**换 Agent 时，你还得把什么重新说一遍？**
-欢迎[提交一条脱敏后的交接反馈](https://github.com/kforris/boron-context/issues/new?template=handoff.yml)。
-如果它帮你接上了一次中断的任务，也欢迎给项目点一个 Star。
+如果接手的 Agent 还要追问你已经保存过的信息，请[提交一条脱敏后的交接反馈](https://github.com/kforris/boron-context/issues/new?template=handoff.yml)。
 
 [快速开始](#快速开始) · [工作原理](#工作原理) · [Codex 自动接入](#codex-自动接入) ·
 [Spatial Inspector](#spatial-inspector) · [文档导航](#文档导航) · [安全说明](SECURITY.md)
 
 ## 为什么需要 Boron
 
-我们希望编码 Agent 每次接手任务时，都能更了解项目。Boron 从你选择的项目决策、约束和已核实的结果
-中选出带出处的项目摘要。它不会保存原始对话，也不会修改 Codex 私有状态。存疑的记录留待审核。
-详见[项目记录示例](examples/first-use-project/PROJECT-CONTEXT.md)。
+我们希望 Agent 每次接手都能多了解一点项目。新会话未必能读到上次的对话摘要。[项目记录示例](examples/first-use-project/PROJECT-CONTEXT.md)中的团队决定先发布 JSON。一周后，接手的 Agent 得知道当初为什么这样选，还要查明到底发布了什么。
 
-自动压缩能让一段很长的对话继续下去。新会话却未必能读到上次的摘要。借助 Boron，下一次任务
-可以直接查到相关的项目依据，省去重新翻阅聊天记录的过程。
-
-| 任务开始                                   | 工作期间                           | 下一次任务                           |
-| ------------------------------------------ | ---------------------------------- | ------------------------------------ |
-| 解析准确项目，只检索相关且有来源的上下文。 | 把未确定事实与已确认语义明确分开。 | 复用已验证结果，而不是重放整段对话。 |
+Boron 从你管理的数据库里查找项目，整理出一份带出处的摘要（**Context Capsule**）。它不保存原始对话，也不改动 Codex 的私有状态。遇到同名项目，先确认是哪一个再继续。拿不准的记录留待审核。
 
 你可以查看来源、请求纠正错误，或[备份数据库](docs/operating-manual.zh-CN.md)。Boron 检索资料
 无需调用大模型。接入云端 Agent 时，交给它的上下文仍可能离开你的电脑，请先核对分享范围。
 
 ## 快速开始
 
-当前要求：Apple Silicon macOS、Node.js 20.19 或更新版本，以及 PostgreSQL 15 或更新版本。
+安装完整服务需要搭载 Apple Silicon 的 Mac、Node.js 20.19 或更新版本，以及 PostgreSQL 15 或更新版本。
 
 ```bash
 git clone https://github.com/kforris/boron-context.git
@@ -98,7 +85,7 @@ npm run build
 npm run service:install
 ```
 
-安装仓库内置的 Codex plugin：
+接着安装仓库自带的 Codex 插件。
 
 ```bash
 codex plugin marketplace add .
@@ -110,7 +97,7 @@ codex plugin add boron-context@boron-context
 
 ### 可选：加载到 macOS 菜单栏
 
-安装只读的原生 Context Meter：
+用以下命令安装只读的原生 Context Meter。
 
 ```bash
 python3 scripts/install_menubar.py
@@ -145,53 +132,42 @@ flowchart LR
     V --> O
 ```
 
-每个请求都先在 PostgreSQL Ontology 中解析项目和实体，再由确定性的 Retrieval Plan 选择与
-当前任务相关的代码或知识来源。Boron 对证据进行排序、去重，并打包为有边界的 Capsule。
+本地服务先在 PostgreSQL 的 Ontology 中匹配项目和相关实体，再按固定规则选择代码和知识来源。Boron 将检索结果排序、去重，按篇幅限制整理成摘要。
 
-Boron 当前自身发起的 LLM 调用数为 **0**。推理由客户端 Agent 完成；只有在真实结果验证后，
-才写回选中的语义里程碑。
+检索过程无需调用大模型。客户端 Agent 负责判断，只把核实过的决策和结果写回数据库。
 
 ### 三类上下文来源
 
-| 来源         | 负责内容                                                               |
-| ------------ | ---------------------------------------------------------------------- |
-| **Ontology** | 项目、实体、typed relationship、约束、policy、activity 与 provenance。 |
-| **Codebase** | 仓库、symbol、dependency、route 与代码证据。                           |
-| **Wiki**     | 决策、runbook、重复问题、例外与经验。                                  |
+| 来源         | 记录的内容                                         |
+| ------------ | -------------------------------------------------- |
+| **Ontology** | 项目、实体、关系及其类型、约束、规则、活动和出处。 |
+| **Codebase** | 仓库、代码符号、依赖、路由和相关代码。             |
+| **Wiki**     | 决策、操作手册、常见问题、例外和经验。             |
 
-三类来源各自保留权威边界。证据会明确标记为 `live`、`snapshot` 或 `ontology`；已保存的快照
-不会被描述成实时外部连接。
+每条结果都标明来源。`live` 表示实时查询，`snapshot` 表示已保存的快照，`ontology` 表示项目图谱中的记录。
 
 ## Codex 自动接入
 
-完成一次信任审查后，内置 plugin 会形成无感的连续上下文循环：
+你审查并信任钩子后，插件会在任务开始和结束时自动运行。
 
-- `SessionStart` 同步不含内容的任务归属，并加载项目级 Capsule；
-- 当前任务需要更多证据时，Agent 可以通过 MCP 扩展上下文；
-- 已验证的决策和结果会作为语义 activity 写回；
-- 如果没有显式完成，`SessionEnd` 会把未收口 session 关闭为 `partial`；
-- 下一次任务从已确认的项目状态继续。
+- `SessionStart` 同步任务归属，加载当前项目的摘要。
+- 工作中，Agent 可以通过 MCP 查找更多依据，记录已核实的决策和结果。
+- 如果会话结束前没有明确标记任务完成，`SessionEnd` 会把会话标为 `partial`。
+- 下次接手时，Agent 可以从最近一次确认的状态继续。
 
-历史任务归属存放在 Boron 专用检索索引中，而不是 Ontology 图或 Codex 侧边栏。同步只发送 ID、
-分类、authority、confidence 和证据摘要，不发送任务标题、prompt、preview、transcript 或工作
-目录。
+Boron 把历史任务归属保存在单独的检索索引中，不写入项目图谱或 Codex 侧边栏。同步内容仅限 ID、分类、权威级别、置信度和证据摘要，不含任务标题、提示词、预览、对话记录或工作目录。
 
-其他 Agent 可以通过同一个本地 MCP server 或带认证的 HTTP API 接入。只有客户端真正集成
-Boron 后，连续上下文才会自动发生。
+其他客户端可接入本地 MCP 服务或需要身份验证的 HTTP API。要自动接续任务，客户端还需在任务开始和结束时调用 Boron。
 
 ## Spatial Inspector
 
-Boron 可以把审阅图投射到桌面 3D workbench 或 Quest 3 passthrough 中，同时不把 daemon 变成
-远程服务。视图按层级逐步展开：
+你可以在桌面 3D 界面或 Quest 3 透视模式下查看项目关系图，逐层查到一次函数调用。
 
-- **L0**：项目与架构 cluster；
-- **L1**：所选 cluster 的代表性 symbol；
-- **L2**：单独查询、带上限的一跳 caller/callee 图。
+- **L0** 按项目和架构分组。
+- **L1** 展示所选分组中有代表性的代码符号。
+- **L2** 另行查询直接调用方和被调用方，限制返回数量。
 
-投影只包含名称、provenance/confirmation state 和 typed derived edge，不包含源文件或仓库正文。
-可选 LAN gateway 是独立、配对式、只读的 HTTPS 进程；高权限 daemon 仍只监听 loopback。
-设置步骤与信任边界见
-[Quest 操作说明](docs/operating-manual.zh-CN.md#quest-3-lan-spatial-inspector)。
+视图只显示名称、来源、确认状态和推导出的关系，不含源文件或仓库正文。可选的局域网网关是独立的只读 HTTPS 进程，需要先配对。高权限守护进程仍只监听本机回环地址。详见[Quest 操作说明](docs/operating-manual.zh-CN.md#quest-3-lan-spatial-inspector)。
 
 ## 信任与隐私
 
