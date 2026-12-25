@@ -22,7 +22,7 @@ Boron 把你选定的项目决策、进度和工具结果保存在本机。换�
 
 ## 试一次任务交接
 
-**[便携版 Beta](docs/portable-beta.md) · 安装 Node.js 22 后运行下面一行。** 示例包来自 [GitHub Releases](https://github.com/kforris/boron-context/releases/tag/v0.10.0-beta.1)，无需模型密钥。
+**[便携版 Beta](docs/portable-beta.md)** · **[中文快照审阅指南](docs/portable-beta.zh-CN.md)** · 安装 Node.js 22 后运行下面一行。示例包来自 [GitHub Releases](https://github.com/kforris/boron-context/releases/tag/v0.10.0-beta.1)，无需模型密钥。
 
 ```sh
 npx --yes https://github.com/kforris/boron-context/releases/download/v0.10.0-beta.1/boron-context-0.10.0-beta.1.tgz demo
@@ -227,19 +227,20 @@ roadmap 中。
 
 ## 文档导航
 
-| 目标                          | 从这里开始                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 安装、升级或恢复              | [运营手册](docs/operating-manual.zh-CN.md) · [English](docs/operating-manual.md)                             |
-| 理解系统架构                  | [System design](docs/architecture/system-design.md)                                                          |
-| 查询 API、配置与 plugin tools | [Reference](docs/reference.md)                                                                               |
-| 理解上下文工程方法            | [方法论](docs/context-engineering-methodology.zh-CN.md) · [English](docs/context-engineering-methodology.md) |
-| 审阅 task-to-project 归属     | [Codex task context](docs/codex-thread-project-reconciliation.md)                                            |
-| 安全修复项目身份              | [Project identity repair](docs/project-identity-repair.md)                                                   |
-| 运行 held-out continuity 评测 | [Evaluation contract](docs/continuity-evaluation.md)                                                         |
-| 审查 release-candidate 门禁   | [Release checklist](docs/release-checklist.md)                                                               |
-| 查看 v0.9.0 变化              | [Release notes](docs/releases/v0.9.0.md) · [Changelog](CHANGELOG.md)                                         |
-| 查看产品方向                  | [Roadmap](docs/architecture/product-roadmap.md)                                                              |
-| 参与贡献                      | [Contributing guide](CONTRIBUTING.md)                                                                        |
+| 目标                              | 从这里开始                                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 审阅本地记忆快照（Portable Beta） | [中文快速指南](docs/portable-beta.zh-CN.md) · [English](docs/portable-beta.md)                               |
+| 安装、升级或恢复                  | [运营手册](docs/operating-manual.zh-CN.md) · [English](docs/operating-manual.md)                             |
+| 理解系统架构                      | [System design](docs/architecture/system-design.md)                                                          |
+| 查询 API、配置与 plugin tools     | [Reference](docs/reference.md)                                                                               |
+| 理解上下文工程方法                | [方法论](docs/context-engineering-methodology.zh-CN.md) · [English](docs/context-engineering-methodology.md) |
+| 审阅 task-to-project 归属         | [Codex task context](docs/codex-thread-project-reconciliation.md)                                            |
+| 安全修复项目身份                  | [Project identity repair](docs/project-identity-repair.md)                                                   |
+| 运行 held-out continuity 评测     | [Evaluation contract](docs/continuity-evaluation.md)                                                         |
+| 审查 release-candidate 门禁       | [Release checklist](docs/release-checklist.md)                                                               |
+| 查看 v0.9.0 变化                  | [Release notes](docs/releases/v0.9.0.md) · [Changelog](CHANGELOG.md)                                         |
+| 查看产品方向                      | [Roadmap](docs/architecture/product-roadmap.md)                                                              |
+| 参与贡献                          | [Contributing guide](CONTRIBUTING.md)                                                                        |
 
 ## 开发验证
 
