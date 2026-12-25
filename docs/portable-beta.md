@@ -10,10 +10,18 @@ In a source checkout run `npm ci --ignore-scripts` and `npm run build`. Use `nod
 boron-context demo
 ```
 
-The script creates two fresh directories, transfers a selected task, removes the first store and
-verifies that the second client cannot use the record until review. The original export has an unknown
-outcome. The recovered record includes the prior JSON decision and asks the host to verify the log.
-Look for `executionAuthorized: false` and `repeat: false`.
+The script creates two fresh directories, transfers selected tasks, removes the first store and
+verifies that the second client cannot use the records until review. The original export has an
+`unknown` outcome without a receipt; a second synthetic task records a `not_run` action with a
+pre-execution receipt. By default, the command prints the `unknown` task (`reconcile-before-proceeding`).
+Run `npm run demo:memory -- --compare` to print both outcomes side by side:
+
+| Outcome   | Receipt required | Check reason                  | Expected next step                              |
+| --------- | ---------------- | ----------------------------- | ----------------------------------------------- |
+| `unknown` | No               | `reconcile-before-proceeding` | Check the export log before retrying or acting. |
+| `not_run` | Yes              | `verify-non-execution`        | Verify the pre-execution receipt before acting. |
+
+Neither outcome grants execution permission: both keep `executionAuthorized: false` and `repeat: false`.
 
 ## Connect a client
 
