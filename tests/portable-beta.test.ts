@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { fileProof } from '../src/memory/file-proof.js'
-import { mkdtemp, rm, readFile, writeFile, stat, utimes } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, readFile, writeFile, stat, utimes } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { createDispatcher, type TextProvider, type ProviderEvent } from '../src/memory/failover.js'
 import { write } from '../src/memory/model.js'
 import { mutate } from '../src/memory/store.js'
@@ -194,4 +197,52 @@ it('detects a same-length rewrite despite a restored modification time', async (
   expect(await fileProof(root, ['sample.txt'])).not.toBe(proof)
   await expect(fileProof(root, ['../sample.txt'])).rejects.toThrow()
   await expect(fileProof(root, [f])).rejects.toThrow()
+})
+
+it('rejects a sibling workspace with a similar name and allows the intended root', async () => {
+  const example = join(root, 'example')
+  const sibling = join(root, 'example-next')
+  await mkdir(example)
+  await mkdir(sibling)
+  const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url))
+  const tsx = fileURLToPath(import.meta.resolve('tsx'))
+  const env = { ...process.env, BORON_MEMORY_HOME: root }
+  const args = ['--import', tsx, cli, 'memory', '--project', 'trial', 'mcp', '--root', example]
+
+  const rejected = new Client({ name: 'sibling-test', version: '1' })
+  try {
+    await expect(
+      rejected.connect(
+        new StdioClientTransport({
+          command: process.execPath,
+          cwd: sibling,
+          args,
+          env,
+          stderr: 'pipe'
+        })
+      )
+    ).rejects.toThrow()
+  } finally {
+    await rejected.close().catch(() => {})
+  }
+
+  const allowed = new Client({ name: 'workspace-test', version: '1' })
+  try {
+    await allowed.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        cwd: example,
+        args,
+        env,
+        stderr: 'pipe'
+      })
+    )
+    const response = await allowed.callTool({ name: 'memory_resume', arguments: { id: 'task' } })
+    const content = response.content as Array<{ text: string }>
+    const memoryResult = JSON.parse(content[0]!.text)
+    expect(memoryResult.entries[0]?.content).toMatchObject({ progress: 'JSON first' })
+    expect(memoryResult.executionAuthorized).toBe(false)
+  } finally {
+    await allowed.close().catch(() => {})
+  }
 })
