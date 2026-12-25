@@ -15,26 +15,58 @@
 
 </div>
 
-**我们希望编码 Agent 每做一次任务，就能更了解这个项目。**
+**上一个 Agent 导出文件时超时了。换一个 Agent，它会再导出一次吗？**
 
-Boron Context 是运行在你自己电脑上的开源项目记忆服务。你决定把哪些项目决策、约束和已验证的
-结果保存在本地数据库里。每次开始工作，Boron 会选取相关记录，组成一份附有出处的简短资料
-（**Context Capsule**），供 Agent 核对。
+Boron 把你选定的项目决策、进度和工具结果保存在本机。换工具后，新 Agent 能查到上次做到哪一步、
+哪些结果还没核实、接下来应该查什么。哪些记录可以带走由你决定，接手任务仍需遵守原来的操作权限。
 
-Boron 不保存原始对话，也不会改动 Codex 私有状态。存疑的记录留待你审核，项目归属不清时暂停检索。
+## 试一次任务交接
 
-比如团队已经决定先支持 JSON 导出。一周后你新开对话，让另一个 Agent 比较 CSV 方案。它需要知道
-当时的决定、生成文件的提交规则，以及这次要交付什么。三件事写在一份
-[简短的项目记录](examples/first-use-project/PROJECT-CONTEXT.md)里就够了。
+**[便携版 Beta](docs/portable-beta.md) · 安装 Node.js 22 后运行下面一行。** 示例包来自 [GitHub Releases](https://github.com/kforris/boron-context/releases/tag/v0.10.0-beta.1)，无需模型密钥。
 
-**现在可以试用**仓库内置的 Codex 插件。其他客户端可通过[本地 HTTP 和 MCP 接口](docs/reference.md)
-接入。预览分支还提供[单项目记忆迁移和 OpenCode 安装命令](docs/memory-cli.md)。
-运行 `npm run demo:memory` 就能在两个独立的临时目录间测试接续。
+```sh
+npx --yes https://github.com/kforris/boron-context/releases/download/v0.10.0-beta.1/boron-context-0.10.0-beta.1.tgz demo
+```
+
+也可以从源码运行。
+
+准备 Node.js 22 和 npm。以下演示从源码目录运行，装好依赖后可以离线使用，无需模型密钥、
+PostgreSQL 或后台服务。
+
+```sh
+git clone https://github.com/kforris/boron-context.git
+cd boron-context
+npm ci --ignore-scripts
+npm run demo:memory
+```
+
+演示会把一条示例任务导出，移除原来的临时数据目录，再从第二个目录导入。审核通过后，
+独立的 MCP 客户端读回这条任务。
+
+| 客户端读到的内容                                | 接手的 Agent 应该怎么做              |
+| ----------------------------------------------- | ------------------------------------ |
+| `JSON ships first`                              | 保留先发布 JSON 的原决定。           |
+| `result: unknown`                               | 先查导出日志，确认上次是否成功。     |
+| `repeat: false` 和 `executionAuthorized: false` | 等待证据和新的授权，再决定是否重试。 |
+
+这里使用模拟数据，宿主 Agent 负责执行这些检查。Boron 无法阻止独立的终端命令。
+公开演示的范围是交接记忆，不包含自动切换模型供应商。
+
+[接入 OpenCode](docs/memory-cli.md#opencode-and-other-agents) ·
+[安装完整 Codex 服务](#快速开始) · [查看演示源码](scripts/memory-demo.mjs)
+
+**换 Agent 时，你还得把什么重新说一遍？**
+欢迎[提交一条脱敏后的交接反馈](https://github.com/kforris/boron-context/issues/new?template=handoff.yml)。
+如果它帮你接上了一次中断的任务，也欢迎给项目点一个 Star。
 
 [快速开始](#快速开始) · [工作原理](#工作原理) · [Codex 自动接入](#codex-自动接入) ·
 [Spatial Inspector](#spatial-inspector) · [文档导航](#文档导航) · [安全说明](SECURITY.md)
 
 ## 为什么需要 Boron
+
+我们希望编码 Agent 每次接手任务时，都能更了解项目。Boron 从你选择的项目决策、约束和已核实的结果
+中选出带出处的项目摘要。它不会保存原始对话，也不会修改 Codex 私有状态。存疑的记录留待审核。
+详见[项目记录示例](examples/first-use-project/PROJECT-CONTEXT.md)。
 
 自动压缩能让一段很长的对话继续下去。新会话却未必能读到上次的摘要。借助 Boron，下一次任务
 可以直接查到相关的项目依据，省去重新翻阅聊天记录的过程。

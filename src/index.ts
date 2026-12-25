@@ -1,4 +1,8 @@
 export * from './core/contracts.js'
+export * from './memory/failover.js'
+export * from './memory/board.js'
+export * from './memory/file-proof.js'
+export * as toolLoop from './memory/tool-loop.js'
 export * from './core/context-adapter.js'
 export * from './core/resolver.js'
 export * from './adapters/http-adapter.js'

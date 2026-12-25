@@ -170,7 +170,7 @@ describe('Codex lifecycle hook', () => {
     const batches = await collectCodexThreadSyncBatches({
       home: '/test',
       readFile: async (path) => {
-        const value = files.get(path)
+        const value = files.get(path.replaceAll('\\', '/'))
         if (!value) throw new Error(`missing ${path}`)
         return value
       }

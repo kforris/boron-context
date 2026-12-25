@@ -6,7 +6,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const manifestRelativePath = '.codex-plugin/plugin.json'
-const cacheVersionPattern = /^(\d+\.\d+\.\d+)\+codex\.([0-9a-f]{12})$/
+const cacheVersionPattern = /^(\d+\.\d+\.\d+(?:-beta\.[1-9]\d*)?)\+codex\.([0-9a-f]{12})$/
 
 export async function computePluginPayloadDigest(pluginRoot) {
   const root = resolve(pluginRoot)
@@ -80,7 +80,7 @@ async function listPayloadFiles(root) {
 
 function parseCoreVersion(version) {
   const coreVersion = typeof version === 'string' ? version.split('+', 1)[0] : ''
-  if (!/^\d+\.\d+\.\d+$/.test(coreVersion)) {
+  if (!/^\d+\.\d+\.\d+(?:-beta\.[1-9]\d*)?$/.test(coreVersion)) {
     throw new Error(`Plugin version has no valid semantic core: ${String(version)}`)
   }
   return coreVersion

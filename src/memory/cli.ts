@@ -1,4 +1,8 @@
 import { parseArgs } from 'node:util'
+import { open, realpath } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { teamBoard } from './board.js'
+import { renderReview } from './view.js'
 import { sync } from './sync.js'
 import { learn, route, localEncoder } from './intent.js'
 import { createPool, loadDatabaseConfig } from '../db/pool.js'
@@ -13,6 +17,7 @@ import {
   find,
   inspect,
   label,
+  note,
   outbound,
   parse,
   plan,
@@ -37,6 +42,11 @@ export async function memory(args: string[]) {
       select: { type: 'string' },
       winner: { type: 'string' },
       root: { type: 'string' },
+      client: { type: 'string' },
+      actor: { type: 'string' },
+      goal: { type: 'string' },
+      receipt: { type: 'string' },
+      lease: { type: 'string' },
       apply: { type: 'boolean' },
       compact: { type: 'boolean' },
       legacy: { type: 'boolean' }
@@ -44,14 +54,58 @@ export async function memory(args: string[]) {
   })
   const [op] = positionals
   if (!op || op === 'help')
-    return 'memory <inspect|add|edit|capture|delete|review|withdraw|share|resume|preview|export|import|opencode|mcp|intent|feedback|pull|push> --project KEY (see docs/memory-cli.md)'
-  if (positionals.length !== 1) throw new Error('Choose one operation')
+    return 'memory <client|view|board|inspect|add|edit|capture|delete|review|withdraw|share|resume|preview|export|import|opencode|mcp|intent|feedback|pull|push> --project KEY (see docs/memory-cli.md)'
+  if (positionals.length !== 1 && !(op === 'board' && positionals.length === 2))
+    throw new Error('Choose one operation')
   const project = parse(label, v.project)
   const id = () => parse(label, v.id)
   const ids = v.select?.split(',').map((k) => parse(label, k))
   function required(key: 'file' | 'root' | 'revision') {
     if (!v[key]) throw new Error('Missing --' + key)
     return v[key]
+  }
+  if (op === 'view') {
+    const path = required('file')
+    if (!path.endsWith('.html')) throw Error('Choose a new .html file')
+    const html = renderReview(await read(project))
+    const output = await open(path, 'wx', 0o600)
+    try {
+      await output.writeFile(html)
+    } finally {
+      await output.close()
+    }
+    return { path, private: true, executionAuthorized: false }
+  }
+  if (op === 'client') {
+    const dir = await realpath(required('root'))
+    const args = [resolve(process.argv[1]!), 'memory', 'mcp', '--project', project, '--root', dir]
+    if (v.client === 'claude')
+      return { mcpServers: { boron_memory: { type: 'stdio', command: process.execPath, args } } }
+    if (v.client === 'codex')
+      return { mcp_servers: { boron_memory: { command: process.execPath, args, cwd: dir } } }
+    if (v.client === 'opencode') return install(project, dir, !v.legacy, false)
+    throw Error('Choose claude, codex or opencode')
+  }
+  if (op === 'board') {
+    const action = positionals[1] ?? 'list'
+    if (action === 'list') return teamBoard(project, { op: 'list' })
+    if (action === 'add')
+      return teamBoard(project, { op: action, id: id(), goal: parse(note, v.goal) })
+    const actor = parse(label, v.actor)
+    if (action === 'claim') return teamBoard(project, { op: action, id: id(), actor })
+    if (action === 'review')
+      return teamBoard(project, { op: action, id: id(), actor, receipt: parse(label, v.receipt) })
+    if (action === 'hold')
+      return teamBoard(project, { op: action, id: id(), actor, lease: v.lease ?? '' })
+    if (action === 'submit')
+      return teamBoard(project, {
+        op: action,
+        id: id(),
+        actor,
+        lease: v.lease ?? '',
+        receipt: parse(label, v.receipt)
+      })
+    throw Error('Choose add, list, claim, submit, hold or review')
   }
   if (op === 'push' || op === 'pull') {
     if (!v.remote) throw new Error('Missing --remote')

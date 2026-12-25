@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
@@ -12,7 +13,7 @@ const a = join(dir, 'a'),
   b = join(dir, 'b'),
   path = join(dir, 'task.json'),
   bundle = join(dir, 'project.json')
-const cli = resolve('dist/cli.js')
+const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
 const args = [cli, 'memory', '--project', 'demo']
 function run(home, ...other) {
   return JSON.parse(

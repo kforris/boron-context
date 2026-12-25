@@ -11,7 +11,7 @@ function result(value: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(value) }] }
 }
 export function memoryServer(project: string, root = home()) {
-  const server = new McpServer({ name: 'boron-project-memory', version: '1.0.0' })
+  const server = new McpServer({ name: 'boron-project-memory', version: '0.10.0-beta.1' })
   server.registerTool(
     'memory_resume',
     {

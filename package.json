@@ -1,9 +1,10 @@
 {
   "name": "boron-context",
-  "version": "0.9.0",
-  "description": "Open-source intention and context layer for agentic work",
+  "version": "0.10.0-beta.1",
+  "description": "Local project memory and tool receipts for coding agents via MCP",
   "type": "module",
-  "main": "./dist/cli.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "bin": {
     "boron-context": "./dist/cli.js"
   },
@@ -12,6 +13,9 @@
     "eval",
     "migrations",
     "scripts/reconcile_github_pr.py",
+    "scripts/memory-demo.mjs",
+    "docs/portable-beta.md",
+    "docs/tool-continuity.md",
     "docs/trusted-continuity.md",
     "docs/memory-cli.md",
     "README.md",
@@ -21,6 +25,7 @@
     "build": "tsc -p tsconfig.json",
     "check": "npm run plugin:check && npm run typecheck && npm test && npm run lifecycle:test && npm run continuity:test && npm run eval:continuity && npm run eval:production-shaped",
     "dev": "tsx src/cli.ts serve",
+    "bench:handoff": "npm run build --silent && node scripts/handoff-benchmark.mjs",
     "demo:memory": "npm run build --silent && node scripts/memory-demo.mjs",
     "eval:continuity": "npm run build --silent && node dist/eval/continuity-eval.js",
     "eval:production-shaped": "npm run build --silent && node dist/eval/production-shaped-eval.js",
@@ -46,6 +51,9 @@
     "agents",
     "context",
     "intention",
+    "opencode",
+    "codex",
+    "agent-memory",
     "ontology",
     "mcp",
     "postgresql"
