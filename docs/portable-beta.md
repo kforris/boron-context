@@ -66,7 +66,7 @@ boron-context memory board review --project demo --id docs --actor reviewer --re
 
 Replace LEASE with the value returned to the claimant. Keep it private. The default lease is five
 minutes. If the result is uncertain, use `hold` with the same actor and lease instead of submitting.
-Expired work stays on hold. Reconcile manually before creating a replacement with a new ID. A busy
+Expired work stays on hold. [Check the receipt and recover the same task](receipt-recovery.md) before any retry. A busy
 lock can report EEXIST. Read the board again. Never remove a live lock. Boards stay on the local
 machine and are excluded from memory exchange. Actor names are labels supplied by a trusted host.
 Use authenticated identities in the host for independent review. Board operations do not run agents,

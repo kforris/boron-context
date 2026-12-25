@@ -17,7 +17,7 @@ export const note = z
   .min(1)
   .max(1200)
   .refine((s) => !sensitive.test(s))
-const hash = z.string().regex(/^[a-f0-9]{64}$/)
+export const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const action = z
   .strictObject({
     id: label,
@@ -216,6 +216,7 @@ export function inspect(s: State) {
     revision: digest(s),
     entries: s.data.entries.map((e) => ({
       ...e,
+      version: digest(e),
       reviewed: s.reviewed.includes(digest(e)),
       shared: s.shared.includes(digest(e))
     }))

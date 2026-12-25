@@ -1,6 +1,8 @@
 export * from './core/contracts.js'
 export * from './memory/failover.js'
 export * from './memory/board.js'
+export { reconcileTask, type TaskResolution } from './memory/reconcile.js'
+export type { BoardScope, BoardPurpose } from './memory/handoff.js'
 export * from './memory/file-proof.js'
 export * as toolLoop from './memory/tool-loop.js'
 export * from './core/context-adapter.js'

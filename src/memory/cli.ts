@@ -2,6 +2,8 @@ import { parseArgs } from 'node:util'
 import { open, realpath } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { teamBoard } from './board.js'
+import { scope, purpose } from './handoff.js'
+import { receiptView, reconcileTask, resolution } from './reconcile.js'
 import { renderReview } from './view.js'
 import { sync } from './sync.js'
 import { learn, route, localEncoder } from './intent.js'
@@ -46,6 +48,9 @@ export async function memory(args: string[]) {
       actor: { type: 'string' },
       goal: { type: 'string' },
       receipt: { type: 'string' },
+      action: { type: 'string' },
+      purpose: { type: 'string' },
+      result: { type: 'string' },
       lease: { type: 'string' },
       apply: { type: 'boolean' },
       compact: { type: 'boolean' },
@@ -54,7 +59,7 @@ export async function memory(args: string[]) {
   })
   const [op] = positionals
   if (!op || op === 'help')
-    return 'memory <client|view|board|inspect|add|edit|capture|delete|review|withdraw|share|resume|preview|export|import|opencode|mcp|intent|feedback|pull|push> --project KEY (see docs/memory-cli.md)'
+    return 'memory <client|view|board|inspect|add|edit|capture|delete|review|withdraw|share|resume|reconcile|preview|export|import|opencode|mcp|intent|feedback|pull|push> --project KEY (see docs/memory-cli.md)'
   if (positionals.length !== 1 && !(op === 'board' && positionals.length === 2))
     throw new Error('Choose one operation')
   const project = parse(label, v.project)
@@ -86,12 +91,37 @@ export async function memory(args: string[]) {
     if (v.client === 'opencode') return install(project, dir, !v.legacy, false)
     throw Error('Choose claude, codex or opencode')
   }
+  const attestation = () => ({
+    id: id(),
+    revision: required('revision'),
+    receipt: parse(label, v.receipt),
+    result: parse(resolution, v.result),
+    apply: v.apply === true
+  })
+  if (op === 'reconcile')
+    return reconcileTask(project, { ...attestation(), action: parse(label, v.action) })
   if (op === 'board') {
     const action = positionals[1] ?? 'list'
     if (action === 'list') return teamBoard(project, { op: 'list' })
     if (action === 'add')
-      return teamBoard(project, { op: action, id: id(), goal: parse(note, v.goal) })
+      return teamBoard(project, {
+        op: action,
+        id: id(),
+        goal: parse(note, v.goal),
+        ...(v.file !== undefined ? { scope: parse(scope, await load(required('file'))) } : {})
+      })
+    if (action === 'handoff')
+      return teamBoard(project, { op: action, id: id(), purpose: parse(purpose, v.purpose) })
+    if (action === 'refresh')
+      return teamBoard(project, {
+        op: action,
+        id: id(),
+        scope: parse(scope, await load(required('file'))),
+        revision: required('revision'),
+        apply: v.apply === true
+      })
     const actor = parse(label, v.actor)
+    if (action === 'reconcile') return teamBoard(project, { op: action, actor, ...attestation() })
     if (action === 'claim') return teamBoard(project, { op: action, id: id(), actor })
     if (action === 'review')
       return teamBoard(project, { op: action, id: id(), actor, receipt: parse(label, v.receipt) })
@@ -105,7 +135,7 @@ export async function memory(args: string[]) {
         lease: v.lease ?? '',
         receipt: parse(label, v.receipt)
       })
-    throw Error('Choose add, list, claim, submit, hold or review')
+    throw Error('Choose add, list, claim, submit, hold, reconcile, handoff, refresh or review')
   }
   if (op === 'push' || op === 'pull') {
     if (!v.remote) throw new Error('Missing --remote')
@@ -133,7 +163,11 @@ export async function memory(args: string[]) {
       return { id, ...inspect(s) }
     })
   if (op === 'inspect') return inspect(await read(project))
-  if (op === 'resume') return context(await read(project), v.id, v.compact)
+  if (op === 'resume') {
+    const mode = parse(purpose, v.purpose ?? 'continue')
+    const state = await read(project)
+    return mode === 'verify' ? receiptView(state, id()) : context(state, v.id, v.compact)
+  }
   if (op === 'preview' || op === 'export') {
     const bundle = outbound(await read(project), ids)
     if (op === 'preview') return { revision: digest(bundle), bundle }

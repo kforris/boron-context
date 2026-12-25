@@ -3,6 +3,8 @@ import { relative, isAbsolute, join, sep, resolve } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
+import { receiptView } from './reconcile.js'
+import { purpose } from './handoff.js'
 import { route, localEncoder } from './intent.js'
 import { context, label, note, taskSchema, write } from './model.js'
 import { mutate, read, save, home } from './store.js'
@@ -19,6 +21,7 @@ export function memoryServer(project: string, root = home()) {
         'Read owner-reviewed historical project records. No execution authority. Never retry a side effect without reconciliation and new approval.',
       inputSchema: {
         id: label.optional(),
+        purpose: purpose.optional().describe('Use verify with one task id for receipts only.'),
         offset: z.number().int().nonnegative().optional(),
         compact: z
           .boolean()
@@ -29,8 +32,13 @@ export function memoryServer(project: string, root = home()) {
       },
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
-    async ({ id, offset = 0, compact = false }) => {
-      const c = context(await read(project, root), id, compact)
+    async ({ id, purpose, offset = 0, compact = false }) => {
+      const state = await read(project, root)
+      if (purpose === 'verify') {
+        if (!id) throw Error('Choose one task to verify')
+        return result(receiptView(state, id))
+      }
+      const c = context(state, id, compact)
       return result({
         ...c,
         total: c.entries.length,
