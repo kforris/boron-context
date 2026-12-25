@@ -5,6 +5,9 @@ moves a task between two temporary stores, removes the first, rejects replay and
 with an independent MCP client. No model, database, background process or network is needed
 after install. This is an executable fixture, not an evaluation of a model's behavior.
 
+For a timeout or an ambiguous tool result, [check the receipt and recover the same task](receipt-recovery.md).
+The verification view works over MCP. Only the trusted host or owner can record a resolution.
+
 ## Offline Inspector
 
 Use `node dist/cli.js` in place of `boron-context` before installing the built package.
