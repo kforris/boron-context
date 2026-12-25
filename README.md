@@ -15,11 +15,11 @@
 
 </div>
 
-**Your agent timed out in the middle of an export. Would the next agent run it twice?**
+Boron saves the project decisions, progress and tool results you select on your machine.
+You choose which records to share when you switch tools.
 
-Boron saves selected project decisions, progress and tool outcomes on your machine. A new agent
-can ask what changed, what remains uncertain and what to check next. You choose which records travel
-between tools. A handoff never grants permission to repeat an action.
+If an export times out, the file may already exist. Boron can pass that uncertainty and the
+next check to a new agent. The handoff gives the agent no permission to retry the export.
 
 ## Try a handoff
 
@@ -29,10 +29,8 @@ between tools. A handoff never grants permission to repeat an action.
 npx --yes https://github.com/kforris/boron-context/releases/download/v0.10.0-beta.1/boron-context-0.10.0-beta.1.tgz demo
 ```
 
-Or build from source.
-
-Use Node.js 22 and npm. The demo runs from the source checkout. After dependency installation,
-it runs offline without a model key, PostgreSQL or a background service.
+To run the demo from source, use Node.js 22 and npm. Once you install the dependencies,
+the demo runs offline without a model key, PostgreSQL or a background service.
 
 ```sh
 git clone https://github.com/kforris/boron-context.git
@@ -56,9 +54,8 @@ independent shell command, and the public demo does not switch model providers.
 **Next** · [Connect OpenCode](docs/memory-cli.md#opencode-and-other-agents) ·
 [Install the full Codex service](#quick-start) · [Inspect the example](scripts/memory-demo.mjs)
 
-**Help us test a real handoff.** What did you have to tell the second agent again?
-[Share a redacted example](https://github.com/kforris/boron-context/issues/new?template=handoff.yml).
-If this helped you pick up a task, a star helps other developers find the project.
+If the next agent needed information you thought you had saved,
+[share a redacted example](https://github.com/kforris/boron-context/issues/new?template=handoff.yml).
 
 [Get started](#quick-start) · [How it works](#how-it-works) ·
 [Codex integration](#automatic-with-codex) · [Spatial Inspector](#spatial-inspector) ·
@@ -67,23 +64,15 @@ If this helped you pick up a task, a star helps other developers find the projec
 
 ## Why Boron
 
-Our vision is for coding agents to understand a project better every time they work on it.
-Boron stores project decisions, constraints and verifiable outcomes in a database you control.
-Its local retrieval service selects a short **Context Capsule** with sources. It skips raw
-conversation transcripts and keeps private Codex state intact. Uncertain claims stay open for
-review. If two projects could match, the agent should resolve the ambiguity before proceeding.
+A new session may have no access to the previous chat summary. In the
+[example project note](examples/first-use-project/PROJECT-CONTEXT.md), the team chose JSON
+for its first release. A week later, the next agent needs the reason for that choice and
+a way to check what shipped.
 
-For example, a team comparing CSV and JSON might agree to ship JSON first. Next week, an agent
-needs the decision, the constraints and a way to check what shipped. See the
-[example project note](examples/first-use-project/PROJECT-CONTEXT.md).
-
-Conversation compaction helps an agent keep working in a long session. A fresh session may have
-no access to that summary. Boron gives the next task a way to recover relevant project evidence
-without replaying the chat.
-
-| At task start                                                          | During work                                           | For the next task                                           |
-| ---------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------- |
-| Resolve the exact project and retrieve only relevant, sourced context. | Keep uncertain facts separate from confirmed meaning. | Reuse verified outcomes without replaying the conversation. |
+Boron looks up the project in a database you control and returns a short **Context Capsule**
+with sources. It leaves raw chat transcripts out and keeps private Codex state intact.
+If two projects match, resolve the ambiguity before proceeding. Uncertain claims stay open
+for review.
 
 You can inspect sources, request corrections and [back up the database](docs/operating-manual.md).
 Boron can retrieve evidence without calling a model. If you connect a cloud agent, the context
@@ -105,7 +94,7 @@ npm run build
 npm run service:install
 ```
 
-Install the bundled Codex plugin:
+Install the bundled Codex plugin.
 
 ```bash
 codex plugin marketplace add .
@@ -118,7 +107,7 @@ Review the two Boron lifecycle commands once in a Codex surface that exposes hoo
 
 ### Optional: add Boron to the macOS menu bar
 
-Install the native read-only Context Meter:
+Install the native read-only Context Meter.
 
 ```bash
 python3 scripts/install_menubar.py
@@ -155,12 +144,12 @@ flowchart LR
     V --> O
 ```
 
-Every request starts with project and entity resolution in the PostgreSQL Ontology. A deterministic
-Retrieval Plan then selects only the code or knowledge sources relevant to the task. Boron ranks,
-deduplicates, and packs the evidence into a bounded capsule.
+The local service first matches the project and its entities in the PostgreSQL Ontology.
+A deterministic Retrieval Plan selects relevant sources. Boron ranks the results, removes
+duplicates and fits the evidence into the space available in the capsule.
 
-Boron currently makes **zero LLM calls**. The client agent does the reasoning and writes back only
-verified semantic milestones after the work is checked.
+Retrieval makes **zero LLM calls**. The client agent interprets the results and writes back
+only the decisions and outcomes it has verified.
 
 ### Three context sources
 
@@ -170,38 +159,38 @@ verified semantic milestones after the work is checked.
 | **Codebase** | Repositories, symbols, dependencies, routes, and code-derived evidence.                     |
 | **Wiki**     | Decisions, runbooks, recurring problems, exceptions, and lessons learned.                   |
 
-The sources remain independently authoritative. `live`, `snapshot`, and `ontology` evidence are
-explicitly labeled; a stored snapshot is never presented as a live external connection.
+Each result carries a source label. Use `live` for a current connection, `snapshot` for
+a saved copy and `ontology` for a record in the project graph.
 
 ## Automatic with Codex
 
-After the one-time trust review, the bundled plugin provides an invisible continuity loop:
+After you review and trust the hooks, the plugin handles the start and end of each task.
 
-- `SessionStart` synchronizes privacy-safe task ownership and loads a project-scoped capsule;
-- the agent can expand context through MCP when the task needs more evidence;
-- verified decisions and outcomes are recorded as semantic activities;
-- `SessionEnd` closes an unfinished session as `partial` if explicit completion did not run; and
-- the next task can resume from confirmed project state.
+- `SessionStart` syncs task ownership and loads a capsule for the current project.
+- The agent can request more evidence through MCP and record verified decisions and outcomes.
+- If the session ends without an explicit completion, `SessionEnd` marks it `partial`.
+- The next task can resume from the last confirmed state.
 
-Historical task ownership lives in a dedicated Boron retrieval index—not in the Ontology graph and
-not in the Codex sidebar. The sync sends IDs, classification, authority, confidence, and evidence
-digests only. It does not send task titles, prompts, previews, transcripts, or working directories.
+Boron keeps task ownership in a separate retrieval index, outside the Ontology graph and
+the Codex sidebar. The sync sends IDs, classification, authority, confidence and evidence
+digests. It excludes task titles, prompts, previews, transcripts and working directories.
 
 Other agent clients can use the same local MCP server or authenticated HTTP API. Continuity becomes
 automatic only when that client actually integrates Boron.
 
 ## Spatial Inspector
 
-Boron can project the review graph into a desktop 3D workbench or Quest 3 passthrough without
-turning the daemon into a remote service. The view reveals context progressively:
+Explore the review graph on a desktop or in Quest 3 passthrough. Start with a project
+and drill down to a single call.
 
-- **L0** — project and architecture clusters;
-- **L1** — representative symbols for one selected cluster;
-- **L2** — a separately queried, bounded one-hop caller/callee graph.
+- **L0** groups the project by architecture.
+- **L1** shows representative symbols in the selected group.
+- **L2** fetches a limited set of direct callers and callees in a separate query.
 
-The projection contains names, provenance/confirmation state, and typed derived edges—not source
-files or repository text. The optional LAN gateway is a separate paired, read-only HTTPS process;
-the privileged daemon remains on loopback. See the
+The view contains names, sources, confirmation status and derived relationships. Source
+files and repository text stay out of the projection. The optional LAN gateway runs as a
+separate, paired, read-only HTTPS process. The privileged daemon still listens only on
+loopback. See the
 [Quest setup and trust procedure](docs/operating-manual.md#quest-3-lan-spatial-inspector-recommended).
 
 ## Trust and privacy
@@ -214,7 +203,7 @@ the privileged daemon remains on loopback. See the
 - Unknown temporary directories do not create confirmed projects.
 - Hook failures fail open, so Boron cannot prevent the coding agent from starting.
 - Optional Quest LAN access uses a separate read-only process, single-use pairing, and mandatory
-  CA SHA-256 fingerprint comparison; it does not widen the daemon listener.
+  CA SHA-256 fingerprint comparison. The daemon listener stays local.
 
 Read the [security policy](SECURITY.md) and
 [project identity repair contract](docs/project-identity-repair.md) before remote exposure or bulk
@@ -274,7 +263,7 @@ npm audit --omit=dev --audit-level=high
 
 PostgreSQL integration and native menu-bar checks are documented in the
 [operating manual](docs/operating-manual.md#10-verification-after-upgrade). Contributions are
-welcome; please keep source provenance, privacy boundaries, and candidate/confirmed semantics
+welcome. Please keep source provenance, privacy boundaries, and candidate/confirmed semantics
 explicit.
 
 ## License
